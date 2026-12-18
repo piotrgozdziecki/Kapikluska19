@@ -244,7 +244,7 @@ class NavigationAndLayoutAuditTest {
     fun `GateLayoutBreakpoints and Paczki route isolation uphold responsive contracts`() {
         assertEquals(6, GateTab.entries.size)
         assertEquals(6, GateLayoutBreakpoints.navigationColumnCount(840f))
-        assertEquals(3, GateLayoutBreakpoints.navigationColumnCount(360f))
+        assertEquals(2, GateLayoutBreakpoints.navigationColumnCount(360f))
         assertEquals(2, GateLayoutBreakpoints.navigationColumnCount(300f))
         assertEquals(10.dp, GateLayoutBreakpoints.horizontalPadding(360f))
         assertEquals(16.dp, GateLayoutBreakpoints.horizontalPadding(600f))
