@@ -26,9 +26,9 @@ const metadata = `  <meta name="theme-color" content="#06090e">
 `;
 html = html.replace("</head>", `${metadata}</head>`);
 
-const apkLink = `        <a href="./KapiKluska-debug.apk" download title="Pobierz instalator Android APK" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5 text-xs font-bold">
+const apkLink = `        <a href="./KapiKluska-debug.apk" download title="Pobierz APK debug; logowanie Google może wymagać zgodnego certyfikatu" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5 text-xs font-bold">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span>APK</span>
+          <span>APK debug</span>
         </a>
 `;
 const authButton = '        <button id="google-auth-btn"';

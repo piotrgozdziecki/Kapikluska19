@@ -371,6 +371,7 @@ jobs:
           APK="$(find app/build/pwa/download -maxdepth 1 -type f -name '*.apk' -print -quit)"
           test -n "$APK" || { echo "::error::Debug APK artifact not found."; exit 1; }
           cp "$APK" app/build/pwa/KapiKluska-debug.apk
+          rm -- "$APK"
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
