@@ -63,6 +63,13 @@ class NavigationAndLayoutAuditTest {
     }
 
     @Test
+    fun `Gate module menu expands tile columns on narrow screens`() {
+        assertEquals(2, GateLayoutBreakpoints.navigationColumnCount(360f))
+        assertEquals(3, GateLayoutBreakpoints.navigationColumnCount(600f))
+        assertEquals(6, GateLayoutBreakpoints.navigationColumnCount(840f))
+    }
+
+    @Test
     fun `GateScreen uses Start Menu on Pulpit with KPIs and hides them inside sub-modules`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         ensureFirebaseInitialized(context)

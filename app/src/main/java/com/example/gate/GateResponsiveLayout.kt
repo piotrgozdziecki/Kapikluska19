@@ -42,7 +42,8 @@ object GateLayoutBreakpoints {
     /** Number of always-visible primary tabs for the GATE shell. */
     fun navigationColumnCount(widthDp: Float): Int = when {
         widthDp >= 840f -> 6
-        widthDp >= 320f -> 3
+        widthDp >= 600f -> 3
+        widthDp >= 320f -> 2
         else -> 2
     }
 

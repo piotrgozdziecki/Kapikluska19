@@ -3,87 +3,89 @@ package com.example.ui.theme
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-// Core Carbon-Graphite & Architectural Gunmetal Palette
-val DarkBackground = Color(0xFF090C11)
-val DarkBackgroundElevated = Color(0xFF11151E)
-val SurfaceDark = Color(0xFF161B25)
+// Midnight navy surfaces keep operational screens calm while clarifying hierarchy.
+val DarkBackground = Color(0xFF080D16)
+val DarkBackgroundElevated = Color(0xFF0D1522)
+val SurfaceDark = Color(0xFF121D2C)
 val SurfaceCard = SurfaceDark
-val SurfaceGlass = Color(0xFA161B25)
-val SurfaceObsidianGlass = Color(0xFA10141C)
-val SurfaceVariantDark = Color(0xFF1E2533)
-val SurfaceDarkElevated = Color(0xFF273042)
-val SurfaceCardHighlight = Color(0xFF313C52)
-val SurfaceInput = Color(0xFF0D1119)
+val SurfaceGlass = Color(0xFA121D2C)
+val SurfaceObsidianGlass = Color(0xFA0D1522)
+val SurfaceVariantDark = Color(0xFF19283A)
+val SurfaceDarkElevated = Color(0xFF22344A)
+val SurfaceCardHighlight = Color(0xFF2B415B)
+val SurfaceInput = Color(0xFF0B1320)
 
-// Brushed Platinum & Graphite Contrast Accents
-val ChromePlatinum = Color(0xFFEDF1F7)
-val ChromeSilver = Color(0xFFD2D8E4)
-val ChromeMuted = Color(0xFF9EA8B8)
+// Cool white and blue-grey text with a restrained electric-blue action accent.
+val ChromePlatinum = Color(0xFFEAF2FC)
+val ChromeSilver = Color(0xFFBED0E3)
+val ChromeMuted = Color(0xFF91A6BE)
+val AccentBlue = Color(0xFF58A6FF)
+val AccentCyan = Color(0xFF45C4D6)
 
 // Structural Borders & Strokes
-val BorderDark = Color(0xFF384254)
-val BorderLight = Color(0xFF69748B)
-val BorderGlow = Color(0xE6EDF1F7)
-val BorderSpecular = Color(0x5CECF0F6)
-val BorderAmber = Color(0xA6E0AE52)
-val BorderGreen = Color(0xA658C79B)
-val BorderPurple = Color(0xA6AA92EE)
+val BorderDark = Color(0xFF2A3A50)
+val BorderLight = Color(0xFF526982)
+val BorderGlow = Color(0xE6EAF2FC)
+val BorderSpecular = Color(0x5CEAF2FC)
+val BorderAmber = Color(0xA6E6B75E)
+val BorderGreen = Color(0xA658D3A3)
+val BorderPurple = Color(0xA6B19BFF)
 
 // High-Contrast Typography & On-Light Ink
-val TextPrimary = Color(0xFFF8FAFD)
-val TextSecondary = Color(0xFFE0E5EF)
-val TextMuted = Color(0xFFB3BCCB)
-val TextAccent = Color(0xFFF8FAFD)
-val OnNeonInk = Color(0xFF0A0D12)
+val TextPrimary = Color(0xFFF4F8FE)
+val TextSecondary = Color(0xFFD0DDEC)
+val TextMuted = Color(0xFFA3B4C9)
+val TextAccent = Color(0xFFF4F8FE)
+val OnNeonInk = Color(0xFF07111D)
 
-// Tiered Graphite/Platinum Scale
-val MonochromeTier1 = Color(0xFFECF0F6)
-val MonochromeTier2 = Color(0xFFD2D8E4)
-val MonochromeTier3 = Color(0xFFA8B1C0)
-val MonochromeTier4 = Color(0xFF7D8696)
-val MonochromeTier5 = Color(0xFF555D6D)
+// Tiered navy/blue-grey scale
+val MonochromeTier1 = Color(0xFFEAF2FC)
+val MonochromeTier2 = Color(0xFFBED0E3)
+val MonochromeTier3 = Color(0xFF91A6BE)
+val MonochromeTier4 = Color(0xFF687E98)
+val MonochromeTier5 = Color(0xFF455A72)
 
-// Muted Premium Architectural Segment Accents (Matched to Module Tabs)
-val SegmentEmerald = Color(0xFF58C79B) // SKANUJ, ZOSTAJE, LIVE
-val SegmentCyan = Color(0xFF5DBADF)    // BUFOR, B25, WYDANE
-val SegmentAmber = Color(0xFFE0AE52)   // T1, OCZEKIWANIE, DHL, B10, ADR
-val SegmentViolet = Color(0xFFAA92EE)  // BAZA, FEDEX, PATON
-val SegmentCoral = Color(0xFFDF8292)   // RAPORT, WC
-val SegmentOrchid = Color(0xFFD084E6)  // WEB
+// Muted, distinct operational accents shared by native modules and web views
+val SegmentEmerald = Color(0xFF58D3A3) // SKANUJ, ZOSTAJE, LIVE
+val SegmentCyan = Color(0xFF45C4D6)    // BUFOR, B25, WYDANE
+val SegmentAmber = Color(0xFFE6B75E)   // T1, OCZEKIWANIE, DHL, B10, ADR
+val SegmentViolet = Color(0xFFB19BFF)  // BAZA, FEDEX, PATON
+val SegmentCoral = Color(0xFFFF8F9D)   // RAPORT, WC
+val SegmentOrchid = Color(0xFFD794EB)  // WEB
 
-// Bespoke Obsidian, Smoked-Graphite & Satin-Gleam Bar Tones per Segment
-val BarScanObsidian = Color(0xFF172320)
-val BarScanGraphite = Color(0xFF2D4840)
-val BarScanGleam = Color(0xFF9AD4BC)
+// Subtle segment-tinted navigation surfaces
+val BarScanObsidian = Color(0xFF11241F)
+val BarScanGraphite = Color(0xFF21473A)
+val BarScanGleam = Color(0xFF9BE4C4)
 
-val BarImportObsidian = Color(0xFF172229)
-val BarImportGraphite = Color(0xFF2D4654)
-val BarImportGleam = Color(0xFFA2D2E3)
+val BarImportObsidian = Color(0xFF10232A)
+val BarImportGraphite = Color(0xFF204654)
+val BarImportGleam = Color(0xFF99E4EE)
 
-val BarT1Obsidian = Color(0xFF252017)
-val BarT1Graphite = Color(0xFF493E2B)
-val BarT1Gleam = Color(0xFFE4C992)
+val BarT1Obsidian = Color(0xFF282316)
+val BarT1Graphite = Color(0xFF4C4024)
+val BarT1Gleam = Color(0xFFF2D28D)
 
-val BarDbObsidian = Color(0xFF1E1B29)
-val BarDbGraphite = Color(0xFF393350)
-val BarDbGleam = Color(0xFFC9BCEF)
+val BarDbObsidian = Color(0xFF1D1A31)
+val BarDbGraphite = Color(0xFF37305D)
+val BarDbGleam = Color(0xFFD2C5FF)
 
-val BarReportObsidian = Color(0xFF261A1E)
-val BarReportGraphite = Color(0xFF4B2F38)
-val BarReportGleam = Color(0xFFE5B1BA)
+val BarReportObsidian = Color(0xFF29191F)
+val BarReportGraphite = Color(0xFF4F2D37)
+val BarReportGleam = Color(0xFFFFB8C0)
 
-val BarWebObsidian = Color(0xFF221B28)
-val BarWebGraphite = Color(0xFF443150)
-val BarWebGleam = Color(0xFFDDB4EA)
+val BarWebObsidian = Color(0xFF25192B)
+val BarWebGraphite = Color(0xFF473054)
+val BarWebGleam = Color(0xFFEAC1F5)
 
-val BarPlatinumObsidian = Color(0xFF181C24)
-val BarPlatinumGraphite = Color(0xFF3A4252)
-val BarPlatinumGleam = Color(0xFFF0F3F8)
+val BarPlatinumObsidian = Color(0xFF152338)
+val BarPlatinumGraphite = Color(0xFF294463)
+val BarPlatinumGleam = Color(0xFFC4DDF8)
 
 // Restrained Micro-Status Indicators (Dots / Critical Faults / Safety Alerts)
 val MicroStatusLive = SegmentEmerald
 val MicroStatusWarning = SegmentAmber
-val MicroStatusError = Color(0xFFE06A75)
+val MicroStatusError = Color(0xFFFF7485)
 
 // Muted Semantic Domain Tokens (Sectors, Statuses, Alerts)
 val NeonPaton = SegmentViolet
@@ -98,7 +100,7 @@ val StatusWarning = MicroStatusWarning
 val ZoneViolet = SegmentViolet
 val AdrAmber = SegmentAmber
 val GlobalAmberGold = SegmentAmber
-val GlobalAmberBright = Color(0xFFE9BF6F)
+val GlobalAmberBright = Color(0xFFF0C979)
 
 // Carrier Distinction in Muted Accents
 val CarrierDhlYellow = SegmentAmber
@@ -132,7 +134,7 @@ val GlowGradientViolet = Brush.linearGradient(
 )
 
 val HeaderGradient = Brush.verticalGradient(
-    colors = listOf(Color(0xFF171B24), Color(0xFF12151D), DarkBackground)
+    colors = listOf(Color(0xFF15243A), Color(0xFF0E1929), DarkBackground)
 )
 
 val SpecularBorderBrush = Brush.verticalGradient(

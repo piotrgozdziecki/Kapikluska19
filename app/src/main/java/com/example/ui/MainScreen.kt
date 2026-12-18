@@ -1814,9 +1814,9 @@ private fun PaczkiPhoneTabDock(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(DarkBackgroundElevated)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .background(HeaderGradient)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         AnimatedVisibility(
@@ -1880,8 +1880,12 @@ private fun PaczkiPhoneTabDock(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(66.dp)
-                        .uhdGlassSurface(shape = RoundedCornerShape(15.dp), borderWidth = 1.dp)
+                        .height(68.dp)
+                        .uhdGlassSurface(
+                            shape = RoundedCornerShape(18.dp),
+                            accentColor = AccentCyan.copy(alpha = 0.55f),
+                            borderWidth = 1.dp
+                        )
                         .then(if (!isWideScreen) Modifier.horizontalScroll(tabScrollState) else Modifier)
                         .padding(horizontal = 4.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(itemGap),
@@ -1895,12 +1899,12 @@ private fun PaczkiPhoneTabDock(
                             else -> 0
                         }
                         val bgColor by animateColorAsState(
-                            targetValue = if (isSelected) screen.barObsidianColor else Color.Transparent,
+                            targetValue = if (isSelected) screen.barObsidianColor.copy(alpha = 0.96f) else Color.Transparent,
                             animationSpec = tween(160),
                             label = "tabBg_${screen.route}"
                         )
                         val borderColor by animateColorAsState(
-                            targetValue = if (isSelected) screen.accentColor.copy(alpha = 0.72f) else BorderDark.copy(alpha = 0.35f),
+                            targetValue = if (isSelected) screen.accentColor.copy(alpha = 0.88f) else BorderDark.copy(alpha = 0.42f),
                             animationSpec = tween(160),
                             label = "tabBorder_${screen.route}"
                         )
@@ -1919,9 +1923,9 @@ private fun PaczkiPhoneTabDock(
                                 )
                                 .fillMaxHeight()
                                 .tactilePressScale(tabInteraction, pressedScale = 0.96f)
-                                .clip(RoundedCornerShape(11.dp))
+                                .clip(RoundedCornerShape(13.dp))
                                 .background(bgColor)
-                                .border(BorderStroke(if (isSelected) 1.2.dp else 0.75.dp, borderColor), RoundedCornerShape(11.dp))
+                                .border(BorderStroke(if (isSelected) 1.25.dp else 0.75.dp, borderColor), RoundedCornerShape(13.dp))
                                 .clickable(
                                     interactionSource = tabInteraction,
                                     indication = androidx.compose.foundation.LocalIndication.current
@@ -1974,7 +1978,7 @@ private fun PaczkiPhoneTabDock(
                                         }
                                     }
                                 }
-                                Spacer(modifier = Modifier.height(2.dp))
+                                Spacer(modifier = Modifier.height(3.dp))
                                 Text(
                                     text = screen.title,
                                     color = if (isSelected) TextPrimary else TextSecondary,

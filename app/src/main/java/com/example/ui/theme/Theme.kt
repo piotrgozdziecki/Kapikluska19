@@ -7,16 +7,17 @@ import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val PrecisionDarkColorScheme = darkColorScheme(
-    primary = ChromePlatinum,
+    primary = AccentBlue,
     onPrimary = OnNeonInk,
-    primaryContainer = SurfaceCardHighlight,
-    onPrimaryContainer = TextPrimary,
-    secondary = ChromeSilver,
+    primaryContainer = Color(0xFF18395B),
+    onPrimaryContainer = ChromePlatinum,
+    secondary = AccentCyan,
     onSecondary = OnNeonInk,
-    secondaryContainer = SurfaceVariantDark,
+    secondaryContainer = Color(0xFF123440),
     onSecondaryContainer = TextPrimary,
     tertiary = ChromeMuted,
     onTertiary = OnNeonInk,
@@ -48,8 +49,8 @@ val KapiShapes = Shapes(
 @Composable
 fun kapiSwitchColors(): SwitchColors = SwitchDefaults.colors(
     checkedThumbColor = OnNeonInk,
-    checkedTrackColor = ChromePlatinum,
-    checkedBorderColor = ChromePlatinum,
+    checkedTrackColor = AccentBlue,
+    checkedBorderColor = AccentBlue,
     uncheckedThumbColor = ChromeSilver,
     uncheckedTrackColor = SurfaceDarkElevated,
     uncheckedBorderColor = BorderLight,

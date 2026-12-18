@@ -1130,11 +1130,11 @@ private fun GateHomeModuleLauncherGrid(
         modifier = Modifier
             .fillMaxWidth()
             .uhdGlassSurface(
-                shape = RoundedCornerShape(16.dp),
-                accentColor = ChromeSilver,
+                shape = RoundedCornerShape(19.dp),
+                accentColor = AccentCyan.copy(alpha = 0.58f),
                 borderWidth = 1.dp
             )
-            .padding(11.dp)
+            .padding(12.dp)
     ) {
         val columns = GateLayoutBreakpoints.navigationColumnCount(maxWidth.value)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1200,12 +1200,12 @@ private fun GateHomeModuleLauncherGrid(
                             GateTab.TRANSPORT -> Icons.Filled.LocalShipping
                             GateTab.TEAM_AND_LOG -> Icons.Filled.AdminPanelSettings
                         }
-                        val tileShape = RoundedCornerShape(13.dp)
+                        val tileShape = RoundedCornerShape(16.dp)
                         val interaction = remember { MutableInteractionSource() }
                         val tileBgBrush = remember(isCurrent, barObsidian) {
                             if (isCurrent) {
                                 Brush.verticalGradient(
-                                    listOf(SurfaceCardHighlight, BarPlatinumObsidian)
+                                    listOf(SurfaceCardHighlight, BarPlatinumObsidian, DarkBackgroundElevated)
                                 )
                             } else {
                                 Brush.verticalGradient(
@@ -1216,13 +1216,13 @@ private fun GateHomeModuleLauncherGrid(
                         Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .heightIn(min = 70.dp)
+                                .heightIn(min = 76.dp)
                                 .tactilePressScale(interaction, pressedScale = 0.96f)
                                 .clip(tileShape)
                                 .background(tileBgBrush)
                                 .border(
                                     width = if (isCurrent) 1.5.dp else 1.dp,
-                                    color = if (isCurrent) ChromePlatinum.copy(alpha = 0.85f) else badgeAccent.copy(alpha = 0.48f),
+                                    color = if (isCurrent) AccentCyan.copy(alpha = 0.92f) else badgeAccent.copy(alpha = 0.58f),
                                     shape = tileShape
                                 )
                                 .clickable(
@@ -1233,7 +1233,7 @@ private fun GateHomeModuleLauncherGrid(
                                         onSelectTab(tab)
                                     }
                                 )
-                                .padding(horizontal = 10.dp, vertical = 9.dp)
+                                .padding(horizontal = 11.dp, vertical = 10.dp)
                                 .testTag("gate_tab_${tab.name.lowercase()}"),
                             verticalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -1249,8 +1249,12 @@ private fun GateHomeModuleLauncherGrid(
                                     Icon(
                                         imageVector = tabIcon,
                                         contentDescription = null,
-                                        tint = if (isCurrent) ChromePlatinum else badgeAccent,
-                                        modifier = Modifier.size(14.dp)
+                                        tint = if (isCurrent) AccentCyan else badgeAccent,
+                                        modifier = Modifier
+                                            .size(22.dp)
+                                            .clip(RoundedCornerShape(7.dp))
+                                            .background((if (isCurrent) AccentCyan else badgeAccent).copy(alpha = 0.14f))
+                                            .padding(4.dp)
                                     )
                                     Text(
                                         text = code,
@@ -1280,14 +1284,14 @@ private fun GateHomeModuleLauncherGrid(
                                     Box(
                                         modifier = Modifier
                                             .size(6.dp)
-                                            .background(ChromePlatinum, CircleShape)
+                                            .background(AccentCyan, CircleShape)
                                     )
                                 }
                             }
                             Spacer(Modifier.height(5.dp))
                             Text(
                                 text = tab.title,
-                                color = if (isCurrent) ChromePlatinum else TextPrimary,
+                                color = if (isCurrent) AccentCyan else TextPrimary,
                                 fontFamily = SpaceGroteskFontFamily,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Black,
