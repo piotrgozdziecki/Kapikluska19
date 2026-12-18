@@ -341,3 +341,42 @@ jobs:
         run: npm install --no-save --no-package-lock firebase@13.4.0 firebase-tools@15.37.0 @firebase/rules-unit-testing@6.0.0
       - name: Run Firestore and Storage security rules tests in emulators
         run: npx --no-install firebase emulators:exec --only firestore,storage --project demo-no-project "node --test firestore.test.js storage.test.js"
+
+  deploy-pages:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [build, firestore-rules]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Build PWA site
+        run: node scripts/build-pwa.js
+      - name: Download Android APK
+        uses: actions/download-artifact@v7
+        with:
+          pattern: KapiKluska-debug-apk-*
+          path: app/build/pwa/download
+          merge-multiple: true
+      - name: Publish APK download alongside PWA
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/pwa/download -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$APK" || { echo "::error::Debug APK artifact not found."; exit 1; }
+          cp "$APK" app/build/pwa/KapiKluska-debug.apk
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: app/build/pwa
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
