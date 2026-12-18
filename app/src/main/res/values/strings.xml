@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">KapiKluska</string>
+    <string name="firebase_project_id" translatable="false">kapi-kluska</string>
+    <string name="firebase_storage_bucket" translatable="false">kapi-kluska.firebasestorage.app</string>
+</resources>
