@@ -18,6 +18,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
       - name: Validate canonical Firestore configuration and rule parity
         run: node scripts/validate-firestore-config.js
       - name: Verify tracked Firebase config source
@@ -356,6 +360,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
       - name: Download Android APK
         if: needs.build.outputs.compatible_debug_apk == 'true'
         uses: actions/download-artifact@v7
