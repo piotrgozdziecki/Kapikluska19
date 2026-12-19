@@ -248,7 +248,7 @@ object AuditReportPdfGenerator {
         canvas.drawText("STATUS WERYFIKACJI", 405f, 140f, paint)
         paint.textSize = 7.3f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-        listOf("CI: PASS • adb3d70", "Testy + lint + debug build", "APK: wstrzymany — podpis", "GATE: testy CI PASS").forEachIndexed { index, text ->
+        listOf("CI: PASS • cb8eade", "Testy + lint + debug build", "APK: wstrzymany — podpis", "GATE: testy CI PASS").forEachIndexed { index, text ->
             canvas.drawText(text, 405f, 158f + index * 15f, paint)
         }
 
@@ -267,10 +267,10 @@ object AuditReportPdfGenerator {
         paint.textSize = 7.7f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         val execLines = listOf(
-            "Zakres baseline ed32174 → zweryfikowany adb3d70: 13 commitów, 38 plików, +1046 / -596 linii.",
+            "Zakres baseline ed32174 → zweryfikowany cb8eade: 15 commitów, 39 plików, +1060 / -638 linii.",
             "1) Dodano PWA (manifest, offline, service worker) i publikację GitHub Pages.",
             "2) Android: namespace zgodny z applicationId; zachowano MainActivity i wersję 1.4.",
-            "3) CI 50432405437: testy JVM, lint, build debug, reguły Firestore i Pages: PASS.",
+            "3) CI 50433571844: testy JVM, lint, build debug, reguły Firestore i Pages: PASS.",
             "4) APK nie jest dystrybuowany bez poprzedniego certyfikatu; release bez oryginalnego keystore.",
             "5) Walidacja powiązań GATE jest w 4e9512b; testy regresji przeszły w CI."
         )
@@ -285,9 +285,9 @@ object AuditReportPdfGenerator {
         val tileHeight = 52f
         val startY = 364f
         val kpiData = listOf(
-            Triple("13", "COMMITÓW OD BASELINE", COLOR_ACCENT),
-            Triple("38", "PLIKÓW ZMIENIONYCH", COLOR_SUCCESS),
-            Triple("PASS", "CI DLA adb3d70", COLOR_PRIMARY),
+            Triple("15", "COMMITÓW OD BASELINE", COLOR_ACCENT),
+            Triple("39", "PLIKÓW ZMIENIONYCH", COLOR_SUCCESS),
+            Triple("PASS", "CI DLA cb8eade", COLOR_PRIMARY),
             Triple("PASS", "TESTY GATE W CI", COLOR_SUCCESS)
         )
         for (i in kpiData.indices) {
@@ -1616,7 +1616,7 @@ object AuditReportPdfGenerator {
         paint.textSize = 7.9f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         val qaLines = listOf(
-            "✓ GitHub Actions run 50432405437 dla SHA adb3d70: testy JVM, lint i build debug APK.",
+            "✓ GitHub Actions run 50433571844 dla SHA cb8eade: testy JVM, lint i build debug APK.",
             "✓ Ten sam workflow: testy reguł Firestore/Storage oraz publikacja PWA na GitHub Pages.",
             "✓ Wynik workflow: success; sprawdzony 19.12.2026.",
             "⚠ APK nieopublikowany: brak starego keystore; losowy debug key nie jest używany.",
@@ -1642,7 +1642,7 @@ object AuditReportPdfGenerator {
         paint.color = COLOR_TEXT_MAIN
         paint.textSize = 7.8f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-        canvas.drawText("SHA adb3d70 ma zielony CI: testy, lint, build debug i publikacja PWA.", 52f, 580f, paint)
+        canvas.drawText("SHA cb8eade ma zielony CI: testy, lint, build debug i publikacja PWA.", 52f, 580f, paint)
         canvas.drawText("Nie jest to certyfikat produkcyjny ani potwierdzenie działania na fizycznym sprzęcie.", 52f, 595f, paint)
         canvas.drawText("Koszty i oceny na stronach 13–16 są estymacjami, nie ofertą ani niezależną wyceną.", 52f, 610f, paint)
         canvas.drawText("Walidacja GATE z 4e9512b przeszła testy regresji w tym workflow.", 52f, 625f, paint)
@@ -1685,9 +1685,9 @@ object AuditReportPdfGenerator {
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         listOf(
             "Baseline repozytorium: ed32174 (historia w checkout jest płytka/grafted).",
-            "SHA zweryfikowany w CI i wdrożony przez Pages: adb3d7015a71523294faacbfd54b00e902ee755b.",
-            "Od baseline do tej wersji: 13 commitów, 38 plików, +1046 / -596 linii.",
-            "Porównanie obejmuje kod do adb3d70; zmiany redakcyjne tego audytu są poza tym zakresem."
+            "SHA zweryfikowany w CI i wdrożony przez Pages: cb8eadef2d83715183fe845905f762282e774c.",
+            "Od baseline do tej wersji: 15 commitów, 39 plików, +1060 / -638 linii.",
+            "Porównanie obejmuje kod do cb8eade; zmiany redakcyjne tego audytu są poza tym zakresem."
         ).forEachIndexed { index, text -> canvas.drawText(text, 52f, 150f + index * 12f, paint) }
 
         drawCard(canvas, RectF(40f, 207f, 555f, 424f), Color.WHITE, COLOR_BORDER)
@@ -1701,7 +1701,7 @@ object AuditReportPdfGenerator {
             "• Android: odświeżono paletę oraz nawigację; GATE dostał dostosowanie układu do małych ekranów.",
             "• Firebase/CI: konfiguracja przeniesiona do kanonicznych zasobów; CI weryfikuje konfigurację i zgodność reguł.",
             "• GATE: walidacja powiązań wjazdu z istniejącymi i otwartymi rekordami, commit 4e9512b.",
-            "  Testy regresji GateStore przeszły w CI dla adb3d70; testy hali nadal są wymagane."
+            "  Testy regresji GateStore przeszły w CI dla cb8eade; testy hali nadal są wymagane."
         )
         paint.color = COLOR_TEXT_MAIN
         paint.textSize = 7.8f
@@ -1717,12 +1717,13 @@ object AuditReportPdfGenerator {
         paint.textSize = 7.8f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         listOf(
-            "GitHub Actions run 50432405437 (19.12.2026): success dla SHA adb3d70.",
+            "GitHub Actions run 50433571844 (19.12.2026): success dla SHA cb8eade.",
             "Build: testy jednostkowe, Android Lint i kompilacja debug APK zakończone powodzeniem.",
             "Firestore/Storage rules: job emulatora zakończony powodzeniem.",
             "Pages: budowa PWA i deploy zakończone powodzeniem.",
             "Żaden APK nie jest publikowany bez zweryfikowanego, poprzedniego certyfikatu SHA-1.",
             "Bieżący SHA-1 96741E5B…54320E27 różni się od poprzedniego FB687A1E…3998E433.",
+            "OpenAI API key nie jest bundlowany; unieważnienia poprzedniego klucza nie potwierdzono.",
             "Release wymaga oryginalnego keystore; klucz debug nie jest używany jako zamiennik."
         ).forEachIndexed { index, text -> canvas.drawText(text, 52f, 482f + index * 15f, paint) }
 
@@ -1735,7 +1736,7 @@ object AuditReportPdfGenerator {
         paint.textSize = 7.6f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         listOf(
-            "• Kod adb3d70 ma zielony CI; nie oznacza to testów terenowych ani certyfikacji produkcyjnej.",
+            "• Kod cb8eade ma zielony CI; nie oznacza to testów terenowych ani certyfikacji produkcyjnej.",
             "• Testy jednostkowe walidacji GATE przeszły; nadal brak testów pełnego obiegu na hali.",
             "• Brak testu drukarki Zebra / pełnej zmiany na urządzeniach oraz niezależnego pentestu/RODO.",
             "• Wyceny na wcześniejszych stronach są orientacyjnymi scenariuszami; nie są ofertami rynkowymi."
@@ -1751,13 +1752,13 @@ object AuditReportPdfGenerator {
         KAPIKLUSKA WMS & GLOBAL — AKTUALIZACJA AUDYTU (18 STRON)
 
         BASELINE REPOZYTORIUM: ed32174 (historia checkoutu jest płytka/grafted)
-        SHA ZWERYFIKOWANY I WDROŻONY PRZEZ PAGES: adb3d7015a71523294faacbfd54b00e902ee755b
-        ZMIANY OD BASELINE: 13 commitów, 38 plików, +1046 / -596 linii.
+        SHA ZWERYFIKOWANY I WDROŻONY PRZEZ PAGES: cb8eadef2d83715183fe845905f762282e774c
+        ZMIANY OD BASELINE: 15 commitów, 39 plików, +1060 / -638 linii.
 
         ZMIANY: PWA (manifest/offline/service worker), publikacja APK debug i GitHub Pages,
         odświeżenie palety/nawigacji Android oraz responsywnego układu GATE, korekty konfiguracji Firebase/CI.
 
-        CI run 50432405437 (19.12.2026) dla adb3d70: success.
+        CI run 50433571844 (19.12.2026) dla cb8eade: success.
         Testy JVM, Android Lint, build debug APK, reguły Firestore/Storage i publikacja Pages: PASS.
         BIEŻĄCY DEBUG SHA-1: 96:74:1E:5B:04:7A:09:3E:14:99:54:0D:05:F4:6D:74:54:32:0E:27
         POPRZEDNI SHA-1: FB:68:7A:1E:98:6E:3D:8E:4F:C7:08:4C:09:E1:4E:92:39:98:E4:33
@@ -1766,7 +1767,8 @@ object AuditReportPdfGenerator {
         Release APK nie jest budowany bez oryginalnego release keystore; klucz debug nie zastępuje release.
 
         GATE: walidacja powiązań z istniejącymi/otwartymi rekordami jest w commicie 4e9512b.
-        Testy regresji GateStore przeszły w CI dla adb3d70; wymagane są dalsze testy na urządzeniach.
+        Testy regresji GateStore przeszły w CI dla cb8eade; wymagane są dalsze testy na urządzeniach.
+        OPENAI_API_KEY usunięto z BuildConfig i szablonu env; unieważnienia wcześniejszego klucza nie potwierdzono.
 
         OGRANICZENIA: brak testów fizycznej drukarki/pełnej zmiany magazynowej i pentestu 3P.
         Wyceny na stronach 13–16 to estymacje orientacyjne, nie oferty rynkowe.

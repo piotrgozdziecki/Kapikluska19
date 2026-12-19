@@ -796,7 +796,7 @@ fun WebAdminTab(viewModel: AppViewModel) {
                                 }
                             }
                             Text(
-                                "Audyt porównuje baseline ed32174 z wdrożonym SHA adb3d70 (13 commitów, 38 plików). CI run 50432405437 przeszedł testy JVM, Android Lint, build debug APK, reguły Firestore/Storage i publikację Pages. GATE oraz identyfikatory aplikacji przeszły walidację. APK nie jest udostępniany bez oryginalnego certyfikatu; nadal brak testów sprzętowych i niezależnego pentestu.",
+                                "Audyt porównuje baseline ed32174 z wdrożonym SHA cb8eade (15 commitów, 39 plików). CI run 50433571844 przeszedł testy JVM, Android Lint, build debug APK, reguły Firestore/Storage i publikację Pages. GATE oraz identyfikatory aplikacji przeszły walidację. APK nie jest udostępniany bez oryginalnego certyfikatu; OpenAI key nie trafia do BuildConfig. Nadal brak testów sprzętowych i niezależnego pentestu.",
                                 fontSize = 10.5.sp,
                                 color = TextSecondary,
                                 lineHeight = 14.5.sp
