@@ -311,6 +311,7 @@ fun SummaryTab(viewModel: AppViewModel) {
             val pendingLocalPackageSyncCount by viewModel.pendingLocalPackageSyncCount.collectAsState()
             val packageSyncStatus by viewModel.packageSyncStatus.collectAsState()
             val activeUsersCount by viewModel.activeUsersCount.collectAsState()
+            var showOptionalOpenAi by remember { mutableStateOf(false) }
 
             val optionsBtnBg = if (showOptionsPanel) ChromePlatinum else SurfaceInput
             val optionsBtnText = if (showOptionsPanel) OnNeonInk else ChromePlatinum
@@ -892,13 +893,13 @@ fun SummaryTab(viewModel: AppViewModel) {
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(6.dp))
-                                        .background(SurfaceDarkElevated)
-                                        .border(1.dp, BorderLight, RoundedCornerShape(6.dp))
+                                        .background(SegmentEmerald.copy(alpha = 0.14f))
+                                        .border(1.dp, SegmentEmerald.copy(alpha = 0.58f), RoundedCornerShape(6.dp))
                                         .padding(horizontal = 8.dp, vertical = 3.dp)
                                 ) {
                                     Text(
-                                        text = "FIREBASE AI LOGIC (BEZ KLUCZA)",
-                                        color = ChromePlatinum,
+                                        text = "DARMOWE • BEZ KLUCZA",
+                                        color = SegmentEmerald,
                                         fontSize = 9.5.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -949,114 +950,7 @@ fun SummaryTab(viewModel: AppViewModel) {
                                 }
                             }
 
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                OutlinedTextField(
-                                    value = openAiKey,
-                                    onValueChange = { viewModel.setOpenAiKey(it) },
-                                    label = { Text("Klucz OpenAI API (GPT-4o Vision + Synteza głosu TTS)", color = TextSecondary, fontSize = 11.sp) },
-                                    singleLine = true,
-                                    modifier = Modifier.weight(1f),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedTextColor = TextPrimary,
-                                        unfocusedTextColor = TextPrimary,
-                                        disabledTextColor = TextSecondary,
-                                        focusedBorderColor = BorderSpecular,
-                                        unfocusedBorderColor = BorderDark,
-                                        disabledBorderColor = BorderDark
-                                    )
-                                )
-                            }
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Button(
-                                    onClick = { viewModel.testOpenAiKey() },
-                                    enabled = !isTestingOpenAiKey,
-                                    colors = ButtonDefaults.buttonColors(containerColor = SurfaceVariantDark),
-                                    border = BorderStroke(1.dp, BorderSpecular),
-                                    modifier = Modifier.weight(1.3f).height(48.dp),
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    if (isTestingOpenAiKey) {
-                                        CircularProgressIndicator(modifier = Modifier.size(16.dp), color = TextPrimary, strokeWidth = 2.dp)
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text("TESTOWANIE...", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                                    } else {
-                                        Icon(Icons.Filled.Bolt, contentDescription = null, tint = ChromeSilver, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(5.dp))
-                                        Text("TESTUJ OPENAI API", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                                    }
-                                }
-
-                                Button(
-                                    onClick = { viewModel.speak("Połączenie z silnikiem mowy OpenAI działa prawidłowo") },
-                                    colors = ButtonDefaults.buttonColors(containerColor = SurfaceVariantDark),
-                                    border = BorderStroke(1.dp, BorderDark),
-                                    modifier = Modifier.weight(1f).height(48.dp),
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = ChromePlatinum, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(5.dp))
-                                    Text("TEST GŁOSU", color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-
-                            if (openAiTestResult != null) {
-                                Text(
-                                    text = openAiTestResult!!,
-                                    color = if (openAiTestResult!!.contains("🟢")) MicroStatusLive else MicroStatusError,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(top = 2.dp, bottom = 4.dp)
-                                )
-                            }
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(SurfaceInput)
-                                    .border(
-                                        1.dp,
-                                        if (allowOpenAiVision) ChromePlatinum else BorderDark,
-                                        RoundedCornerShape(10.dp)
-                                    )
-                                    .clickable { viewModel.setAllowOpenAiVisionFallback(!allowOpenAiVision) }
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                    Text(
-                                        text = "ZAPASOWY OCR OPENAI VISION",
-                                        color = if (allowOpenAiVision) ChromePlatinum else TextPrimary,
-                                        fontSize = 10.5.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text = if (allowOpenAiVision)
-                                            "WŁĄCZONY: przy braku wyniku Gemini zdjęcia etykiet mogą być wysłane do OpenAI."
-                                        else
-                                            "WYŁĄCZONY (domyślnie): OpenAI obsługuje wyłącznie głos TTS, bez wysyłki zdjęć.",
-                                        color = TextSecondary,
-                                        fontSize = 9.5.sp,
-                                        lineHeight = 13.sp
-                                    )
-                                }
-                                Switch(
-                                    checked = allowOpenAiVision,
-                                    onCheckedChange = { viewModel.setAllowOpenAiVisionFallback(it) },
-                                    colors = kapiSwitchColors()
-                                )
-                            }
-
-                            // Dual-Engine Collaboration Banner
+                            // Active Free Engine Summary + Voice Test
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1067,13 +961,13 @@ fun SummaryTab(viewModel: AppViewModel) {
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = ChromeSilver, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = SegmentEmerald, modifier = Modifier.size(16.dp))
                                 Text(
-                                    text = if (allowOpenAiVision)
-                                        "DUAL-AI: Gemini (OCR & Vision) 🤝 OpenAI (Głos TTS & Zapasowy Vision)"
+                                    text = if (allowOpenAiVision && openAiKey.isNotBlank())
+                                        "Aktywne: Firebase AI Logic (Gemini) + ML Kit + System TTS + opcj. OpenAI"
                                     else
-                                        "AI: Firebase AI Logic / Gemini + ML Kit (OCR) & OpenAI (TTS)",
-                                    color = ChromeSilver,
+                                        "Aktywne (darmowe): Firebase AI Logic (Gemini) + ML Kit + Systemowy TTS PL",
+                                    color = ChromePlatinum,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1081,8 +975,158 @@ fun SummaryTab(viewModel: AppViewModel) {
 
                             Button(
                                 onClick = {
+                                    val testPhrase = if (ttsMode.equals("ONLINE", ignoreCase = true) && openAiKey.isNotBlank()) {
+                                        "Test głosu online zakończony pomyślnie"
+                                    } else {
+                                        "Systemowy głos Android TTS działa prawidłowo"
+                                    }
+                                    viewModel.speak(testPhrase)
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = SurfaceVariantDark),
+                                border = BorderStroke(1.dp, BorderLight),
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = SegmentEmerald, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("TEST GŁOSU TTS (PL)", color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+
+                            // Optional External Key Section (collapsed by default — not required)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(SurfaceInput)
+                                    .border(1.dp, BorderDark, RoundedCornerShape(12.dp))
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .clickable { showOptionalOpenAi = !showOptionalOpenAi }
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "OPCJONALNE ROZSZERZENIA (WŁASNY KLUCZ OPENAI)",
+                                            color = TextSecondary,
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = if (openAiKey.isNotBlank()) "Skonfigurowano własny klucz opcjonalny" else "Niewymagane — aplikacja działa w pełni na darmowych usługach",
+                                            color = TextMuted,
+                                            fontSize = 9.5.sp
+                                        )
+                                    }
+                                    Text(
+                                        text = if (showOptionalOpenAi) "UKRYJ" else "OPCJONALNE",
+                                        color = ChromeSilver,
+                                        fontSize = 9.5.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+
+                                AnimatedVisibility(visible = showOptionalOpenAi) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        OutlinedTextField(
+                                            value = openAiKey,
+                                            onValueChange = { viewModel.setOpenAiKey(it) },
+                                            label = { Text("Opcjonalny klucz OpenAI API (płatny, własne konto)", color = TextSecondary, fontSize = 11.sp) },
+                                            singleLine = true,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            colors = OutlinedTextFieldDefaults.colors(
+                                                focusedTextColor = TextPrimary,
+                                                unfocusedTextColor = TextPrimary,
+                                                disabledTextColor = TextSecondary,
+                                                focusedBorderColor = BorderSpecular,
+                                                unfocusedBorderColor = BorderDark,
+                                                disabledBorderColor = BorderDark
+                                            )
+                                        )
+
+                                        Button(
+                                            onClick = { viewModel.testOpenAiKey() },
+                                            enabled = !isTestingOpenAiKey,
+                                            colors = ButtonDefaults.buttonColors(containerColor = SurfaceVariantDark),
+                                            border = BorderStroke(1.dp, BorderSpecular),
+                                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                                            shape = RoundedCornerShape(10.dp)
+                                        ) {
+                                            if (isTestingOpenAiKey) {
+                                                CircularProgressIndicator(modifier = Modifier.size(16.dp), color = TextPrimary, strokeWidth = 2.dp)
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Text("TESTOWANIE...", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                                            } else {
+                                                Icon(Icons.Filled.Bolt, contentDescription = null, tint = ChromeSilver, modifier = Modifier.size(16.dp))
+                                                Spacer(modifier = Modifier.width(5.dp))
+                                                Text("TESTUJ OPCJONALNE OPENAI API", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                                            }
+                                        }
+
+                                        if (openAiTestResult != null) {
+                                            Text(
+                                                text = openAiTestResult!!,
+                                                color = if (openAiTestResult!!.contains("🟢")) MicroStatusLive else MicroStatusError,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                        }
+
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(SurfaceDark)
+                                                .border(
+                                                    1.dp,
+                                                    if (allowOpenAiVision) ChromePlatinum else BorderDark,
+                                                    RoundedCornerShape(10.dp)
+                                                )
+                                                .clickable { viewModel.setAllowOpenAiVisionFallback(!allowOpenAiVision) }
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                                Text(
+                                                    text = "ZAPASOWY OCR OPENAI VISION",
+                                                    color = if (allowOpenAiVision) ChromePlatinum else TextPrimary,
+                                                    fontSize = 10.5.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                Text(
+                                                    text = if (allowOpenAiVision)
+                                                        "WŁĄCZONY: przy braku wyniku Gemini zdjęcia etykiet mogą być wysłane do OpenAI."
+                                                    else
+                                                        "WYŁĄCZONY (domyślnie): tylko darmowy Gemini + lokalny ML Kit.",
+                                                    color = TextSecondary,
+                                                    fontSize = 9.5.sp,
+                                                    lineHeight = 13.sp
+                                                )
+                                            }
+                                            Switch(
+                                                checked = allowOpenAiVision,
+                                                onCheckedChange = { viewModel.setAllowOpenAiVisionFallback(it) },
+                                                colors = kapiSwitchColors()
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Button(
+                                onClick = {
                                     viewModel.saveSettings()
-                                    Toast.makeText(context, "💾 Zapisano ustawienia (Gemini działa automatycznie bez klucza)!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Zapisano ustawienia (Gemini + ML Kit + TTS działają bez klucza)", Toast.LENGTH_SHORT).show()
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = ChromePlatinum),
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -1090,7 +1134,7 @@ fun SummaryTab(viewModel: AppViewModel) {
                             ) {
                                 Icon(Icons.Filled.Save, contentDescription = null, tint = OnNeonInk, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("ZAPISZ USTAWIENIA I KLUCZ OPENAI", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = OnNeonInk)
+                                Text("ZAPISZ USTAWIENIA", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = OnNeonInk)
                             }
 
                             Text("DŹWIĘKI, SYGNAŁY BEEP I POWIADOMIENIA GŁOSOWE", color = TextPrimary, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)

@@ -1187,17 +1187,17 @@ fun GateScreen(
                                 if (onToggleAudio != null) {
                                     val audioInteraction = remember { MutableInteractionSource() }
                                     val audioBg by animateColorAsState(
-                                        targetValue = if (audioEnabled) ChromePlatinum else SurfaceDark,
+                                        targetValue = if (audioEnabled) SegmentEmerald.copy(alpha = 0.16f) else SurfaceDark,
                                         animationSpec = tween(180),
                                         label = "gateAudioBgHome"
                                     )
                                     val audioBorder by animateColorAsState(
-                                        targetValue = if (audioEnabled) ChromePlatinum else BorderDark,
+                                        targetValue = if (audioEnabled) SegmentEmerald.copy(alpha = 0.72f) else BorderDark,
                                         animationSpec = tween(180),
                                         label = "gateAudioBorderHome"
                                     )
                                     val audioTint by animateColorAsState(
-                                        targetValue = if (audioEnabled) OnNeonInk else TextMuted,
+                                        targetValue = if (audioEnabled) SegmentEmerald else TextSecondary,
                                         animationSpec = tween(180),
                                         label = "gateAudioTintHome"
                                     )
@@ -1259,8 +1259,8 @@ fun GateScreen(
                                         .size(48.dp)
                                         .tactilePressScale(logoutInteraction, pressedScale = 0.90f)
                                         .clip(RoundedCornerShape(12.dp))
-                                        .background(SurfaceDark)
-                                        .border(1.dp, MicroStatusError.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                                        .background(MicroStatusError.copy(alpha = 0.10f))
+                                        .border(1.dp, MicroStatusError.copy(alpha = 0.52f), RoundedCornerShape(12.dp))
                                         .testTag("gate_logout_button")
                                 ) {
                                     Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Wyloguj", tint = MicroStatusError, modifier = Modifier.size(18.dp))

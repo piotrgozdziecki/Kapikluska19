@@ -1055,8 +1055,8 @@ private fun PaczkiBrandActionRow(
                 text = "KapiKluska",
                 color = TextPrimary,
                 fontFamily = SpaceGroteskFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 17.sp,
+                fontWeight = FontWeight.Black,
+                fontSize = 18.sp,
                 letterSpacing = (-0.3).sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1783,10 +1783,10 @@ private fun HeaderActionButton(
     ) {
         Box(
             modifier = Modifier
-                .size(38.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(pillBg)
-                .border(1.dp, pillBorder, RoundedCornerShape(10.dp)),
+                .border(1.dp, pillBorder, RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -1908,7 +1908,7 @@ private fun PaczkiPhoneTabDock(
                             label = "tabBg_${screen.route}"
                         )
                         val borderColor by animateColorAsState(
-                            targetValue = if (isSelected) screen.accentColor.copy(alpha = 0.88f) else BorderDark.copy(alpha = 0.42f),
+                            targetValue = if (isSelected) screen.accentColor.copy(alpha = 0.92f) else BorderDark.copy(alpha = 0.68f),
                             animationSpec = tween(160),
                             label = "tabBorder_${screen.route}"
                         )
@@ -1973,8 +1973,8 @@ private fun PaczkiPhoneTabDock(
                                                 text = if (count > 99) "99+" else "$count",
                                                 color = if (isSelected) OnNeonInk else TextPrimary,
                                                 fontFamily = JetBrainsMonoFontFamily,
-                                                fontSize = 8.5.sp,
-                                                lineHeight = 9.5.sp,
+                                                fontSize = 9.sp,
+                                                lineHeight = 10.sp,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 maxLines = 1,
                                                 softWrap = false

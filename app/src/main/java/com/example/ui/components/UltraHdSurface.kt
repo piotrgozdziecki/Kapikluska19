@@ -83,12 +83,12 @@ fun Modifier.uhdGlassSurface(
     val topColor = if (highlighted) SurfaceDarkElevated else SurfaceVariantDark
     val bottomColor = if (highlighted) SurfaceDark else DarkBackgroundElevated
     val borderColor = when {
-        highlighted && accentColor != null -> accentColor.copy(alpha = 0.72f)
-        highlighted -> ChromePlatinum.copy(alpha = 0.80f)
-        accentColor != null -> accentColor.copy(alpha = 0.44f)
+        highlighted && accentColor != null -> accentColor.copy(alpha = 0.85f)
+        highlighted -> ChromePlatinum.copy(alpha = 0.88f)
+        accentColor != null -> accentColor.copy(alpha = 0.56f)
         else -> BorderDark
     }
-    val specularColor = (accentColor ?: ChromePlatinum).copy(alpha = if (highlighted) 0.28f else 0.14f)
+    val specularColor = (accentColor ?: ChromePlatinum).copy(alpha = if (highlighted) 0.34f else 0.18f)
     return this
         .clip(shape)
         .drawWithCache {

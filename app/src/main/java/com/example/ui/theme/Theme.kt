@@ -13,11 +13,11 @@ import androidx.compose.ui.unit.dp
 private val PrecisionDarkColorScheme = darkColorScheme(
     primary = AccentBlue,
     onPrimary = OnNeonInk,
-    primaryContainer = Color(0xFF18395B),
+    primaryContainer = Color(0xFF182C45),
     onPrimaryContainer = ChromePlatinum,
     secondary = AccentCyan,
     onSecondary = OnNeonInk,
-    secondaryContainer = Color(0xFF123440),
+    secondaryContainer = Color(0xFF102A33),
     onSecondaryContainer = TextPrimary,
     tertiary = ChromeMuted,
     onTertiary = OnNeonInk,
