@@ -24,6 +24,7 @@ const expectedVersionName = "1.4";
 
 const androidGradle = read("app/build.gradle.kts");
 const androidManifest = read("app/src/main/AndroidManifest.xml");
+const androidWorkflow = read(".github/workflows/android-build.yml");
 assert.match(androidGradle, new RegExp('namespace\\s*=\\s*"' + expectedPackage + '"'),
   "Android Kotlin namespace must match the established application namespace");
 assert.match(androidGradle, new RegExp('applicationId\\s*=\\s*"' + expectedPackage + '"'),
@@ -34,6 +35,14 @@ assert.match(androidGradle, new RegExp('versionName\\s*=\\s*"' + expectedVersion
   "Android versionName must remain unchanged until an intentional release");
 assert.match(androidManifest, /android:name="com\.example\.MainActivity"/,
   "Launcher must remain the existing com.example.MainActivity");
+assert.match(androidWorkflow, /ORIGINAL_DEBUG_SHA1="fb687a1e986e3d8e4fc7084c09e14e923998e433"/,
+  "Debug APK distribution must preserve the previous registered update certificate");
+const releaseSigningStart = androidWorkflow.indexOf("- name: Prepare compatible APK signing key");
+const releaseSigningEnd = androidWorkflow.indexOf("- name: Build signed release APK", releaseSigningStart);
+assert.ok(releaseSigningStart >= 0 && releaseSigningEnd > releaseSigningStart,
+  "Release signing workflow steps must remain explicit");
+assert.ok(!androidWorkflow.slice(releaseSigningStart, releaseSigningEnd).includes("KAPI_DEBUG_KEYSTORE_PATH"),
+  "Debug keystore must never be used as a release-signing fallback");
 
 const firebaseRc = readJson(".firebaserc");
 const appFirebaseRc = readJson("app/.firebaserc");
@@ -99,6 +108,7 @@ assert.ok(!standalonePanel.includes('id: "JJD0000302910192801"'),
 
 console.log("PASS: one canonical Android Firebase project, Storage bucket and named Firestore database.");
 console.log("PASS: Android namespace, applicationId, version and launcher activity match the established app configuration.");
+console.log("PASS: APK publishing requires the established update signer; debug keys cannot sign releases.");
 console.log("PASS: root/app Firestore rules are identical and the deploy target is unambiguous.");
 console.log("PASS: embedded Android panel cannot silently connect to a legacy/default Firestore database.");
 console.log("PASS: standalone web admin panel is unified onto the exact canonical named Firestore database with Google Sign-In.");

@@ -10,7 +10,7 @@ plugins {
   kotlin("plugin.serialization") version "2.4.21"
 }
 
-// Preserve the original KapiKluska debug signing identity when supplied by CI.
+// Use the original debug identity only for debug builds when supplied by CI.
 val kapiDebugKeystorePath = System.getenv("KAPI_DEBUG_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
 val kapiDebugKeystore = kapiDebugKeystorePath?.let { file(it) } ?: file("${rootDir}/debug.keystore")
 val kapiDebugStorePassword = System.getenv("KAPI_DEBUG_STORE_PASSWORD") ?: "android"
@@ -40,18 +40,10 @@ android {
       }
     }
     create("release") {
-      // The workflow may use either a dedicated production key or the original KapiKluska
-      // debug key for a non-debuggable sideload build that can update the legacy installation.
-      val originalKeyProvided = !kapiDebugKeystorePath.isNullOrBlank()
-      val keystorePath = System.getenv("KEYSTORE_PATH")
-        ?: if (originalKeyProvided) kapiDebugKeystorePath!! else "${rootDir}/my-upload-key.jks"
-      storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD")
-        ?: if (originalKeyProvided) kapiDebugStorePassword else ""
-      keyAlias = System.getenv("KEY_ALIAS")
-        ?: if (originalKeyProvided) kapiDebugKeyAlias else "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
-        ?: if (originalKeyProvided) kapiDebugKeyPassword else ""
+      storeFile = file(System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks")
+      storePassword = System.getenv("STORE_PASSWORD") ?: ""
+      keyAlias = System.getenv("KEY_ALIAS") ?: "upload"
+      keyPassword = System.getenv("KEY_PASSWORD") ?: ""
     }
   }
 
