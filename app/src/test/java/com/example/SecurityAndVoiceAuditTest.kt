@@ -285,13 +285,13 @@ class SecurityAndVoiceAuditTest {
         assertEquals(18, com.example.util.AuditReportPdfGenerator.TOTAL_PAGES)
         val fallback = com.example.util.AuditReportPdfGenerator.generateFallbackReportText()
         assertTrue(fallback.contains("ed32174"))
-        assertTrue(fallback.contains("898c71c"))
-        assertTrue(fallback.contains("9 commitów"))
-        assertTrue(fallback.contains("28 plików"))
-        assertTrue(fallback.contains("50420122355"))
-        assertTrue(fallback.contains("Google OAuth"))
+        assertTrue(fallback.contains("adb3d70"))
+        assertTrue(fallback.contains("13 commitów"))
+        assertTrue(fallback.contains("38 plików"))
+        assertTrue(fallback.contains("50432405437"))
+        assertTrue(fallback.contains("poprzedniego certyfikatu SHA-1"))
         assertFalse(fallback.contains("Nie przeszły builda/testów CI"))
-        assertTrue(fallback.contains("bez zgodnego klucza"))
+        assertTrue(fallback.contains("oryginalnego release keystore"))
         assertFalse(fallback.contains("92 testy"))
         assertFalse(fallback.contains("Gemini 4"))
 
@@ -595,23 +595,9 @@ class SecurityAndVoiceAuditTest {
     }
 
     @Test
-    fun `AppViewModel seeds OpenAI SecureVault from non-placeholder BuildConfig key when empty`() {
-        val application = ApplicationProvider.getApplicationContext<Application>()
-        application.getSharedPreferences("dta_secure_vault", Context.MODE_PRIVATE).edit().clear().commit()
-        application.getSharedPreferences("dta_warehouse_settings", Context.MODE_PRIVATE).edit()
-            .remove("gemini_api_key")
-            .remove("openai_api_key")
-            .commit()
-
-        val viewModel = AppViewModel(application)
-        val vault = SecureVault(application)
-        val buildOpenAi = BuildConfig.OPENAI_API_KEY.trim()
-
-        assertEquals("", vault.getSecret(SecureVault.KEY_GEMINI_API))
-        if (buildOpenAi.isNotBlank() && !OpenAiService.isPlaceholderKey(buildOpenAi)) {
-            assertEquals(buildOpenAi, viewModel.openAiKey.value)
-            assertEquals(buildOpenAi, vault.getSecret(SecureVault.KEY_OPENAI_API))
-        }
+    fun `OpenAI server credential is never bundled in BuildConfig`() {
+        assertFalse(BuildConfig::class.java.fields.any { it.name == "OPENAI_API_KEY" })
+        assertEquals("", OpenAiService.getEffectiveOpenAiKey())
     }
 
     @Test

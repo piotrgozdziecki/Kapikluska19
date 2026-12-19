@@ -25,6 +25,7 @@ const expectedVersionName = "1.4";
 const androidGradle = read("app/build.gradle.kts");
 const androidManifest = read("app/src/main/AndroidManifest.xml");
 const androidWorkflow = read(".github/workflows/android-build.yml");
+const envExample = read(".env.example");
 assert.match(androidGradle, new RegExp('namespace\\s*=\\s*"' + expectedPackage + '"'),
   "Android Kotlin namespace must match the established application namespace");
 assert.match(androidGradle, new RegExp('applicationId\\s*=\\s*"' + expectedPackage + '"'),
@@ -43,6 +44,10 @@ assert.ok(releaseSigningStart >= 0 && releaseSigningEnd > releaseSigningStart,
   "Release signing workflow steps must remain explicit");
 assert.ok(!androidWorkflow.slice(releaseSigningStart, releaseSigningEnd).includes("KAPI_DEBUG_KEYSTORE_PATH"),
   "Debug keystore must never be used as a release-signing fallback");
+assert.match(androidGradle, /ignoreList\.add\("OPENAI_API_KEY"\)/,
+  "OpenAI server credentials must never be generated into Android BuildConfig");
+assert.doesNotMatch(envExample, /^OPENAI_API_KEY=/m,
+  "Server-side OpenAI credentials must not be part of the client env template");
 
 const firebaseRc = readJson(".firebaserc");
 const appFirebaseRc = readJson("app/.firebaserc");

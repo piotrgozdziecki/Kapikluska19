@@ -1019,19 +1019,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val parsedSet = savedAllowed.split(",").map { it.trim() }.filter { it.isNotBlank() }.toSet()
         allowedUsers.value = parsedSet + setOf("Użytkownik", "Użytkownik2")
 
-        val defaultOpenAiKey = try {
-            val k = com.aistudio.kapikluska.kf5f.BuildConfig.OPENAI_API_KEY.trim()
-            if (k.isNotBlank() && !com.example.service.OpenAiService.isPlaceholderKey(k)) k else ""
-        } catch (_: Throwable) { "" }
-
-        val effectiveOpenAiKey = if (savedOpenAi.isNotBlank()) {
-            savedOpenAi
-        } else if (defaultOpenAiKey.isNotBlank()) {
-            storeSecret("openai_api_key", defaultOpenAiKey)
-            defaultOpenAiKey
-        } else {
-            ""
-        }
+        val effectiveOpenAiKey = savedOpenAi
 
         val effectiveEmail = savedEmail?.trim()?.ifBlank { null } ?: DEFAULT_WORKSPACE_EMAIL
         if (savedEmail.isNullOrBlank() || !prefs.contains("imap_user")) {
@@ -4425,7 +4413,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     putExtra(Intent.EXTRA_SUBJECT, "KapiKluska WMS - porównanie baseline i aktualny audyt")
                     putExtra(
                         Intent.EXTRA_TEXT,
-                        "Szanowni Państwo,\n\nW załączeniu audyt porównujący baseline repozytorium ed32174 ze zweryfikowaną wersją 898c71c (9 commitów, 28 plików, +951/-533 linii).\n\nGitHub Actions run 50420122355 dla 898c71c zakończył się sukcesem: testy JVM, Android Lint, debug APK, reguły Firestore/Storage oraz publikacja Pages. Debug APK jest testowy, ponieważ certyfikat nie pasuje do Google OAuth; kompatybilny release APK nie został opublikowany z powodu braku zgodnego klucza.\n\nWalidacja powiązań GATE z commita 4e9512b przeszła testy regresji w CI. Raport opisuje także ograniczenia testów sprzętowych i brak niezależnego audytu bezpieczeństwa.\n\nPozdrawiamy,\nKapiKluska WMS Engineering Team"
+                        "Szanowni Państwo,\n\nW załączeniu audyt porównujący baseline repozytorium ed32174 ze zweryfikowaną wersją adb3d70 (13 commitów, 38 plików, +1046/-596 linii).\n\nGitHub Actions run 50432405437 dla adb3d70 zakończył się sukcesem: testy JVM, Android Lint, build debug APK, reguły Firestore/Storage oraz publikacja PWA. APK nie jest udostępniany bez oryginalnego certyfikatu podpisującego; release wymaga właściwego keystore, a klucz debug nie jest jego zamiennikiem.\n\nWalidacja powiązań GATE z commita 4e9512b i konfiguracji aplikacji przeszły w CI. Raport opisuje także ograniczenia testów sprzętowych i brak niezależnego audytu bezpieczeństwa.\n\nPozdrawiamy,\nKapiKluska WMS Engineering Team"
                     )
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

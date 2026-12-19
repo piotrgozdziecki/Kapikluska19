@@ -2,7 +2,6 @@ package com.example.service
 
 import android.graphics.Bitmap
 import android.util.Log
-import com.aistudio.kapikluska.kf5f.BuildConfig
 import com.example.data.AwbValidator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -44,18 +43,7 @@ object OpenAiService {
 
     fun getEffectiveOpenAiKey(customApiKey: String = ""): String {
         val trimmed = cleanOpenAiKey(customApiKey)
-        if (trimmed.isNotBlank() && !isPlaceholderKey(trimmed)) {
-            return trimmed
-        }
-        val configKey = try {
-            cleanOpenAiKey(BuildConfig.OPENAI_API_KEY)
-        } catch (_: Throwable) {
-            ""
-        }
-        if (configKey.isNotBlank() && !isPlaceholderKey(configKey)) {
-            return configKey
-        }
-        return ""
+        return trimmed.takeUnless(::isPlaceholderKey).orEmpty()
     }
 
     suspend fun testOpenAiApiKey(customApiKey: String = ""): Pair<Boolean, String> = withContext(Dispatchers.IO) {
