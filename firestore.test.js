@@ -145,9 +145,9 @@ test("Unauthenticated and anonymous Firebase sessions are denied across PACZKI, 
     })
   );
 
-  await assertSucceeds(
+  await assertFails(
     workerDb.collection("gate_user_roles").doc("role-worker").set({
-      username: "Operator", roles: ["RECEIVING"],
+      username: "Operator", roles: ["WAREHOUSE"],
       updatedAt: nowMs, updatedByUid: workerUid, serverUpdatedAt: nowTs,
     })
   );
@@ -691,7 +691,7 @@ test("Google-authenticated T1/MRN and GATE snapshot listeners receive remote cha
   assert.strictEqual(deliveryData.reference, "LIVE-TEST-1");
 });
 
-test("GATE reopen history, gate_user_roles, admin package delete, and shared-email multi-device active_users succeed", async () => {
+test("GATE role assignment requires admin while package cleanup and shared-email multi-device presence work", async () => {
   const sharedAccountPhone1 = testEnv.authenticatedContext(ALICE_UID, googleClaims("ceneo@example.com")).firestore();
   const sharedAccountPhone2 = testEnv.authenticatedContext(ALICE_UID, googleClaims("ceneo@example.com")).firestore();
   const adminDb = testEnv.authenticatedContext("admin_piotr_uid", googleClaims("Xelnarek@gmail.com")).firestore();
@@ -776,18 +776,18 @@ test("GATE reopen history, gate_user_roles, admin package delete, and shared-ema
   );
   await assertSucceeds(sharedAccountPhone2.collection("gate_dispatch_reopen_history").limit(100).get());
 
-  // gate_user_roles readable and writable by verified warehouse Google operators
+  // Any verified warehouse user may read role assignments, but only an administrator may change them.
   await assertSucceeds(
     adminDb.collection("gate_user_roles").doc("role_mag01").set({
       username: "MAG-01",
-      roles: ["RECEIVING", "DISPATCH"],
+      roles: ["WAREHOUSE"],
       updatedAt: nowMs,
       updatedByUid: "admin_piotr_uid",
       serverUpdatedAt: pastTs,
     })
   );
   await assertSucceeds(sharedAccountPhone1.collection("gate_user_roles").get());
-  await assertSucceeds(
+  await assertFails(
     sharedAccountPhone1.collection("gate_user_roles").doc("role_mag01").set({
       username: "MAG-01",
       roles: ["MANAGER"],
@@ -796,4 +796,7 @@ test("GATE reopen history, gate_user_roles, admin package delete, and shared-ema
       serverUpdatedAt: pastTs,
     })
   );
+  const savedRole = await sharedAccountPhone1.collection("gate_user_roles").doc("role_mag01").get();
+  assert.deepEqual(savedRole.data().roles, ["WAREHOUSE"]);
+  await assertFails(sharedAccountPhone1.collection("gate_user_roles").doc("role_mag01").delete());
 });
