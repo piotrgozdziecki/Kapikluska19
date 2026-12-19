@@ -37,9 +37,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
@@ -74,10 +77,10 @@ fun DatabaseTab(viewModel: AppViewModel) {
     var activeTrackingPkg by remember { mutableStateOf<PackageModel?>(null) }
 
     val context = LocalContext.current
-    val inboundPackages by viewModel.inboundPackages.collectAsState()
-    val historyPackages by viewModel.historyPackages.collectAsState()
-    val zebraConfig by viewModel.zebraConfig.collectAsState()
-    val isAdmin by viewModel.isAdminState.collectAsState()
+    val inboundPackages by viewModel.inboundPackages.collectAsStateWithLifecycle()
+    val historyPackages by viewModel.historyPackages.collectAsStateWithLifecycle()
+    val zebraConfig by viewModel.zebraConfig.collectAsStateWithLifecycle()
+    val isAdmin by viewModel.isAdminState.collectAsStateWithLifecycle()
     val isPiotrAdmin = isAdmin || viewModel.isAdmin()
 
     val currentList = if (selectedTab == 0) inboundPackages else historyPackages
@@ -103,21 +106,60 @@ fun DatabaseTab(viewModel: AppViewModel) {
         }
     }
 
-    val totalInboundWeight = remember(inboundPackages) { inboundPackages.sumOf { it.weight ?: 0.0 } }
-    val totalHistoryWeight = remember(historyPackages) { historyPackages.sumOf { it.weight ?: 0.0 } }
-    val totalInboundColli = remember(inboundPackages) { inboundPackages.sumOf { it.colli ?: 1 } }
-    val totalHistoryColli = remember(historyPackages) { historyPackages.sumOf { it.colli ?: 1 } }
+    val (totalInboundWeight, totalInboundColli) = remember(inboundPackages) {
+        var weight = 0.0
+        var colli = 0
+        for (pkg in inboundPackages) {
+            weight += pkg.weight ?: 0.0
+            colli += pkg.colli ?: 1
+        }
+        weight to colli
+    }
+    val (totalHistoryWeight, totalHistoryColli) = remember(historyPackages) {
+        var weight = 0.0
+        var colli = 0
+        for (pkg in historyPackages) {
+            weight += pkg.weight ?: 0.0
+            colli += pkg.colli ?: 1
+        }
+        weight to colli
+    }
     val filteredColli = remember(filteredList) { filteredList.sumOf { it.colli ?: 1 } }
 
-    val dhlCount = remember(currentList) { currentList.count { AwbValidator.isDhl(it.awb) } }
-    val fedexCount = remember(currentList) { currentList.count { AwbValidator.isFedEx(it.awb) } }
-    val patonCount = remember(currentList) { currentList.count { it.dest == "PATON" } }
-    val b25Count = remember(currentList) { currentList.count { it.dest == "B25" } }
-    val b10Count = remember(currentList) { currentList.count { it.dest == "B10" } }
-    val wcCount = remember(currentList) { currentList.count { it.dest == "WC" } }
-    val zostajeCount = remember(currentList) { currentList.count { it.dest == "ZOSTAJE" || it.status == "ZOSTAJE" } }
-    val oczekiwanieCount = remember(currentList) { currentList.count { it.status == "OCZEKIWANIE" } }
-    val reviewCount = remember(currentList) { currentList.count { it.status == "WYMAGA POTWIERDZENIA" } }
+    val stats = remember(currentList) {
+        var dhl = 0
+        var fedex = 0
+        var paton = 0
+        var b25 = 0
+        var b10 = 0
+        var wc = 0
+        var zostaje = 0
+        var oczekiwanie = 0
+        var review = 0
+        for (pkg in currentList) {
+            if (AwbValidator.isDhl(pkg.awb)) dhl++
+            else if (AwbValidator.isFedEx(pkg.awb)) fedex++
+            when (pkg.dest) {
+                "PATON" -> paton++
+                "B25" -> b25++
+                "B10" -> b10++
+                "WC" -> wc++
+            }
+            if (pkg.dest == "ZOSTAJE" || pkg.status == "ZOSTAJE") zostaje++
+            if (pkg.status == "OCZEKIWANIE") oczekiwanie++
+            if (pkg.status == "WYMAGA POTWIERDZENIA") review++
+        }
+        intArrayOf(dhl, fedex, paton, b25, b10, wc, zostaje, oczekiwanie, review)
+    }
+    val dhlCount = stats[0]
+    val fedexCount = stats[1]
+    val patonCount = stats[2]
+    val b25Count = stats[3]
+    val b10Count = stats[4]
+    val wcCount = stats[5]
+    val zostajeCount = stats[6]
+    val oczekiwanieCount = stats[7]
+    val reviewCount = stats[8]
 
     LazyColumn(
         modifier = Modifier
@@ -886,8 +928,8 @@ fun DatabaseTab(viewModel: AppViewModel) {
                     "ZOSTAJE" -> NeonZostaje
                     else -> MonochromeTier4
                 }
-                val isDhl = AwbValidator.isDhl(pkg.awb)
-                val isFedex = AwbValidator.isFedEx(pkg.awb)
+                val isDhl = remember(pkg.awb) { AwbValidator.isDhl(pkg.awb) }
+                val isFedex = remember(pkg.awb, isDhl) { !isDhl && AwbValidator.isFedEx(pkg.awb) }
                 val carrierAccent = when {
                     isDhl -> CarrierDhlYellow
                     isFedex -> CarrierFedExPurple
@@ -895,6 +937,7 @@ fun DatabaseTab(viewModel: AppViewModel) {
                 }
 
                 val isSelected = pkg.id in selectedIds
+                val railColor = if (isSelected) SegmentViolet else sectorBarColor
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -904,6 +947,12 @@ fun DatabaseTab(viewModel: AppViewModel) {
                             accentColor = if (isSelected) SegmentViolet else BorderDark,
                             highlighted = isSelected
                         )
+                        .drawBehind {
+                            drawRect(
+                                color = railColor,
+                                size = Size(width = 5.dp.toPx(), height = size.height)
+                            )
+                        }
                         .then(
                             if (isSelectionMode) {
                                 Modifier.clickable {
@@ -916,15 +965,9 @@ fun DatabaseTab(viewModel: AppViewModel) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(IntrinsicSize.Min),
+                            .padding(start = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .width(5.dp)
-                                .fillMaxHeight()
-                                .background(if (isSelected) SegmentViolet else sectorBarColor)
-                        )
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()

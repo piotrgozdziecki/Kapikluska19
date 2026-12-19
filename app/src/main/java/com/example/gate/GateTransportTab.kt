@@ -163,6 +163,10 @@ internal fun GateTransportTab(
         else filtered.sortedByDescending { it.id == focusedTransportId }
     }
 
+    val packageIndex = remember(deliveries, allUnits, dispatches, transports) {
+        GatePackageIndex(deliveries, allUnits, dispatches, transports)
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -428,12 +432,14 @@ internal fun GateTransportTab(
                 }
             }
         } else {
-            items(visibleTransports, key = { it.id }) { visit ->
+            items(
+                items = visibleTransports,
+                key = { it.id },
+                contentType = { "transport_card" }
+            ) { visit ->
                 GateTransportSegmentCard(
                     visit = visit,
-                    deliveries = deliveries,
-                    dispatches = dispatches,
-                    allUnits = allUnits,
+                    resolvedPackage = packageIndex.packageForTransport(visit),
                     isFocused = visit.id == focusedTransportId,
                     canReceive = canReceive,
                     canDelete = canDeleteTransport,
@@ -582,9 +588,7 @@ internal fun GateTransportTab(
 @Composable
 private fun GateTransportSegmentCard(
     visit: GateTransportVisit,
-    deliveries: List<GateDelivery>,
-    dispatches: List<GateDispatch>,
-    allUnits: List<GateUnit> = emptyList(),
+    resolvedPackage: GateLogisticsPackage,
     isFocused: Boolean = false,
     canReceive: Boolean,
     canDelete: Boolean = false,
@@ -600,10 +604,7 @@ private fun GateTransportSegmentCard(
     onOpenLinkedDelivery: (GateDelivery) -> Unit,
     onOpenLinkedDispatch: (GateDispatch) -> Unit
 ) {
-    val dateFmt = remember { SimpleDateFormat("dd.MM HH:mm", Locale.getDefault()) }
-    val pkg = remember(visit, deliveries, allUnits, dispatches) {
-        resolvePackageForTransport(visit, deliveries, allUnits, dispatches)
-    }
+    val pkg = resolvedPackage
     val delivery = pkg.primaryDelivery
     val dispatch = pkg.dispatch
     val extractedRamp = pkg.effectiveRamp
@@ -694,8 +695,8 @@ private fun GateTransportSegmentCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Wjazd: ${dateFmt.format(Date(visit.checkInTime))}" +
-                    (visit.checkOutTime?.let { " • Wyj: ${dateFmt.format(Date(it))}" } ?: "") +
+                text = "Wjazd: ${formatGateTimeShort(visit.checkInTime)}" +
+                    (visit.checkOutTime?.let { " • Wyj: ${formatGateTimeShort(it)}" } ?: "") +
                     " • Pobyt: $dwellText",
                 color = TextMuted,
                 fontFamily = JetBrainsMonoFontFamily,

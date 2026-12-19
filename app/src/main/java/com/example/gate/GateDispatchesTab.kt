@@ -231,6 +231,10 @@ internal fun GateDispatchesTab(
         dispatches.firstOrNull { it.id == activeDispatchId }
     }
 
+    val packageIndex = remember(deliveries, allUnits, dispatches, transports) {
+        GatePackageIndex(deliveries, allUnits, dispatches, transports)
+    }
+
     fun openEmptyCreateDispatch() {
         draftRef = ""
         draftVehicle = ""
@@ -244,7 +248,7 @@ internal fun GateDispatchesTab(
         val matchingCodes = availableStagingUnits
             .filter { it.deliveryId == batch.delivery.id }
             .map { it.externalCode }
-        val pkg = resolvePackageForDelivery(batch.delivery, deliveries, allUnits, dispatches, transports)
+        val pkg = packageIndex.packageForDelivery(batch.delivery)
         draftCodesText = matchingCodes.joinToString(", ")
         draftRef = "WYD-${batch.delivery.bookingRef.ifBlank { batch.delivery.reference }}"
         draftCarrier = pkg.effectiveCarrier ?: batch.delivery.principal.ifBlank { batch.delivery.supplier }
@@ -325,10 +329,12 @@ internal fun GateDispatchesTab(
                                 accent = SegmentAmber
                             )
                         }
-                        items(visibleWaitingDispatches, key = { "wait_${it.id}" }) { disp ->
-                            val pkg = remember(disp, deliveries, allUnits, dispatches, transports) {
-                                resolvePackageForDispatch(disp, deliveries, allUnits, dispatches, transports)
-                            }
+                        items(
+                            items = visibleWaitingDispatches,
+                            key = { "wait_${it.id}" },
+                            contentType = { "dispatch_card" }
+                        ) { disp ->
+                            val pkg = packageIndex.packageForDispatch(disp)
                             GateDispatchSegmentCard(
                                 dispatch = disp,
                                 dispatchUnits = pkg.units,
@@ -363,10 +369,12 @@ internal fun GateDispatchesTab(
                                 accent = SegmentAmber
                             )
                         }
-                        items(unassignedStagingBatches, key = { "stage_${it.delivery.id}" }) { row ->
-                            val pkg = remember(row.delivery, deliveries, allUnits, dispatches, transports) {
-                                resolvePackageForDelivery(row.delivery, deliveries, allUnits, dispatches, transports)
-                            }
+                        items(
+                            items = unassignedStagingBatches,
+                            key = { "stage_${it.delivery.id}" },
+                            contentType = { "staging_batch" }
+                        ) { row ->
+                            val pkg = packageIndex.packageForDelivery(row.delivery)
                             GateStagingBatchCard(
                                 row = row,
                                 rowUnits = pkg.units,
@@ -393,10 +401,12 @@ internal fun GateDispatchesTab(
                         )
                     }
                 } else {
-                    items(visibleInLoadingDispatches, key = { "loading_${it.id}" }) { disp ->
-                        val pkg = remember(disp, deliveries, allUnits, dispatches, transports) {
-                            resolvePackageForDispatch(disp, deliveries, allUnits, dispatches, transports)
-                        }
+                    items(
+                        items = visibleInLoadingDispatches,
+                        key = { "loading_${it.id}" },
+                        contentType = { "dispatch_card" }
+                    ) { disp ->
+                        val pkg = packageIndex.packageForDispatch(disp)
                         GateDispatchSegmentCard(
                             dispatch = disp,
                             dispatchUnits = pkg.units,
@@ -433,10 +443,12 @@ internal fun GateDispatchesTab(
                         )
                     }
                 } else {
-                    items(visibleArchivedDispatches, key = { "arch_${it.id}" }) { disp ->
-                        val pkg = remember(disp, deliveries, allUnits, dispatches, transports) {
-                            resolvePackageForDispatch(disp, deliveries, allUnits, dispatches, transports)
-                        }
+                    items(
+                        items = visibleArchivedDispatches,
+                        key = { "arch_${it.id}" },
+                        contentType = { "dispatch_card" }
+                    ) { disp ->
+                        val pkg = packageIndex.packageForDispatch(disp)
                         GateDispatchSegmentCard(
                             dispatch = disp,
                             dispatchUnits = pkg.units,

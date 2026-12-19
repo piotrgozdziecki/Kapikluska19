@@ -51,6 +51,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -1163,11 +1165,19 @@ internal fun formatUnitDimensions(unit: GateUnit): String {
     }
 }
 
+private val gateDateTimeFormat = ThreadLocal.withInitial {
+    SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
+}
+
+private val gateTimeShortFormat = ThreadLocal.withInitial {
+    SimpleDateFormat("dd.MM HH:mm", Locale.getDefault())
+}
+
 internal fun formatGateDateTime(millis: Long): String =
-    SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date(millis))
+    gateDateTimeFormat.get()!!.format(Date(millis))
 
 internal fun formatGateTimeShort(millis: Long): String =
-    SimpleDateFormat("dd.MM HH:mm", Locale.getDefault()).format(Date(millis))
+    gateTimeShortFormat.get()!!.format(Date(millis))
 
 @Composable
 internal fun GateSegmentedStatusSubMenu(
@@ -1466,13 +1476,18 @@ internal fun GateStatusAccentCard(
     val railColor = if (isArchiveMuted) accent.copy(alpha = 0.55f) else accent
     val interactionSource = remember { MutableInteractionSource() }
 
-    Row(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min)
             .then(if (onClick != null) Modifier.tactilePressScale(interactionSource, pressedScale = 0.982f) else Modifier)
             .clip(shape)
             .background(cardBg)
+            .drawBehind {
+                drawRect(
+                    color = railColor,
+                    size = Size(width = 5.dp.toPx(), height = size.height)
+                )
+            }
             .border(if (isSelected || isUrgentGlow) 1.5.dp else 1.dp, borderColor, shape)
             .then(
                 if (onClick != null) {
@@ -1485,16 +1500,10 @@ internal fun GateStatusAccentCard(
             )
             .then(if (testTagName != null) Modifier.testTag(testTagName) else Modifier)
     ) {
-        Box(
-            modifier = Modifier
-                .width(5.dp)
-                .fillMaxHeight()
-                .background(railColor)
-        )
         Column(
             modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .fillMaxWidth()
+                .padding(start = 17.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
             content = content
         )

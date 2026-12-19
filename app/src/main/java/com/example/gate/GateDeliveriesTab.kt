@@ -233,7 +233,9 @@ internal fun GateDeliveriesTab(
     }
 
     val unitsByDelivery = remember(allUnits) { allUnits.groupBy { it.deliveryId } }
-    val dispatchesById = remember(dispatches) { dispatches.associateBy { it.id } }
+    val packageIndex = remember(deliveries, allUnits, dispatches, transports) {
+        GatePackageIndex(deliveries, allUnits, dispatches, transports)
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -473,13 +475,21 @@ internal fun GateDeliveriesTab(
                 }
             }
         } else {
-            items(visibleDeliveries, key = { it.id }) { d ->
+            items(
+                items = visibleDeliveries,
+                key = { it.id },
+                contentType = { d ->
+                    if (modeFilter == GateDeliveryModeFilter.IMPORT_DEVANNING || (d.kind == GateDeliveryKind.IMPORT && !photosByDelivery[d.id].isNullOrEmpty())) {
+                        "import_hero"
+                    } else {
+                        "delivery_card"
+                    }
+                }
+            ) { d ->
                 val isSelected = selectedDelivery?.id == d.id
                 val deliveryPhotos = photosByDelivery[d.id].orEmpty()
                 val deliveryUnits = unitsByDelivery[d.id].orEmpty()
-                val pkg = remember(d, deliveries, allUnits, dispatches, transports) {
-                    resolvePackageForDelivery(d, deliveries, allUnits, dispatches, transports)
-                }
+                val pkg = packageIndex.packageForDelivery(d)
                 val linkedTransport = pkg.transport
                 val linkedDispatch = pkg.dispatch
 

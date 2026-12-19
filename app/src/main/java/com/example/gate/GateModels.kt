@@ -535,8 +535,8 @@ fun computeGlobalDashboardSummary(
         val isFormingDone = d.closedAt != null || (d.plannedUnits > 0 && d.actualUnits >= d.plannedUnits)
         isFormingDone && d.reportSentAt == null
     }
-    val dateFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-    val timeFmt = SimpleDateFormat("HH:mm", Locale.US)
+    val dateFmt = gateSummaryIsoDateFormat.get()!!
+    val timeFmt = gateSummaryTimeFormat.get()!!
     val unreportedAlerts = unreportedExports.map { d ->
         val doneTs = d.closedAt ?: d.updatedAt
         val party = d.principal.ifBlank { d.supplier.ifBlank { "Zleceniodawca" } }
@@ -1427,5 +1427,281 @@ fun resolvePackageForTransport(
         isDispatchSuggestedOnly = dispatchSuggested
     )
 }
+
+private val gateSummaryIsoDateFormat = ThreadLocal.withInitial {
+    SimpleDateFormat("yyyy-MM-dd", Locale.US)
+}
+
+private val gateSummaryTimeFormat = ThreadLocal.withInitial {
+    SimpleDateFormat("HH:mm", Locale.US)
+}
+
+/**
+ * Pre-indexed O(N) lookup cache for Gate logistics package resolution so LazyColumn
+ * items never perform repeated full-list scans during scrolling.
+ */
+class GatePackageIndex(
+    val deliveries: List<GateDelivery>,
+    val allUnits: List<GateUnit>,
+    val dispatches: List<GateDispatch>,
+    val transports: List<GateTransportVisit>
+) {
+    private val deliveriesById: Map<String, GateDelivery> = deliveries.associateBy { it.id }
+    private val dispatchesById: Map<String, GateDispatch> = dispatches.associateBy { it.id }
+    private val unitsByDeliveryId: Map<String, List<GateUnit>> = allUnits.groupBy { it.deliveryId }
+    private val unitsByDispatchId: Map<String, List<GateUnit>> =
+        allUnits.filter { !it.dispatchId.isNullOrBlank() }.groupBy { it.dispatchId!! }
+    private val transportsByDeliveryId: Map<String, List<GateTransportVisit>> =
+        transports.filter { !it.deliveryId.isNullOrBlank() }.groupBy { it.deliveryId!! }
+    private val transportsByDispatchId: Map<String, List<GateTransportVisit>> =
+        transports.filter { !it.dispatchId.isNullOrBlank() }.groupBy { it.dispatchId!! }
+    private val transportsByNormPlate: Map<String, List<GateTransportVisit>> =
+        transports.mapNotNull { t ->
+            val p = normalizeGateLicensePlate(t.licensePlate)
+            if (p.length >= 4) p to t else null
+        }.groupBy({ it.first }, { it.second })
+    private val unlinkedTransportsByRef: Map<String, List<GateTransportVisit>> =
+        transports.filter { it.deliveryId.isNullOrBlank() && it.referenceNumber.isNotBlank() }
+            .groupBy { it.referenceNumber.trim().uppercase(Locale.ROOT) }
+    private val unlinkedDispatchTransportsByRef: Map<String, List<GateTransportVisit>> =
+        transports.filter { it.dispatchId.isNullOrBlank() && it.referenceNumber.isNotBlank() }
+            .groupBy { it.referenceNumber.trim().uppercase(Locale.ROOT) }
+    private val unlinkedDispatchTransportsByDeliveryId: Map<String, List<GateTransportVisit>> =
+        transports.filter { it.dispatchId.isNullOrBlank() && !it.deliveryId.isNullOrBlank() }
+            .groupBy { it.deliveryId!! }
+
+    private val deliveryPackageCache = HashMap<String, GateLogisticsPackage>(deliveries.size)
+    private val dispatchPackageCache = HashMap<String, GateLogisticsPackage>(dispatches.size)
+    private val transportPackageCache = HashMap<String, GateLogisticsPackage>(transports.size)
+
+    fun packageForDelivery(delivery: GateDelivery): GateLogisticsPackage =
+        deliveryPackageCache.getOrPut(delivery.id) {
+            val delUnits = unitsByDeliveryId[delivery.id].orEmpty()
+            val unitDispatchIds = delUnits.mapNotNull { it.dispatchId }.toSet()
+
+            val transportCandidates = LinkedHashSet<GateTransportVisit>()
+            transportsByDeliveryId[delivery.id]?.let(transportCandidates::addAll)
+            for (dId in unitDispatchIds) {
+                transportsByDispatchId[dId]?.let(transportCandidates::addAll)
+            }
+            for (ref in listOf(delivery.reference, delivery.bookingRef, delivery.fileHbl)) {
+                val key = ref.trim().uppercase(Locale.ROOT)
+                if (key.isNotEmpty()) {
+                    unlinkedTransportsByRef[key]?.let(transportCandidates::addAll)
+                }
+            }
+            val preferredTransport = selectPreferredTransport(transportCandidates.toList())
+            val transportDeliverySuggestionOnly = preferredTransport != null &&
+                preferredTransport.deliveryId != delivery.id &&
+                (preferredTransport.dispatchId == null || preferredTransport.dispatchId !in unitDispatchIds)
+
+            val linkedDispatchIds = LinkedHashSet<String>()
+            linkedDispatchIds.addAll(unitDispatchIds)
+            preferredTransport?.dispatchId?.let(linkedDispatchIds::add)
+
+            val linkedDispatches = linkedDispatchIds.mapNotNull { dispatchesById[it] }
+                .ifEmpty {
+                    preferredTransport?.let { tr ->
+                        findSuggestedDispatchForTransport(tr.licensePlate, tr.referenceNumber, tr.carrier, dispatches)
+                    }?.let { listOf(it) }.orEmpty()
+                }
+                .sortedWith(compareBy<GateDispatch>({ it.completedAt != null }, { -it.createdAt }))
+
+            val primaryDispatch = selectPreferredDispatch(linkedDispatches)
+            val allRelatedDeliveries = buildList {
+                add(delivery)
+                primaryDispatch?.let { disp ->
+                    val seen = hashSetOf(delivery.id)
+                    unitsByDispatchId[disp.id].orEmpty().forEach { u ->
+                        if (seen.add(u.deliveryId)) {
+                            deliveriesById[u.deliveryId]?.let(::add)
+                        }
+                    }
+                }
+            }
+
+            val effectiveRamp = delivery.ramp?.takeIf { it.isNotBlank() }
+                ?: preferredTransport?.let { extractRampFromTransportNotes(it.notes) }
+                ?: primaryDispatch?.ramp?.takeIf { it.isNotBlank() }
+
+            val effectivePlate = preferredTransport?.licensePlate?.takeIf { it.isNotBlank() }
+                ?: primaryDispatch?.vehicle?.takeIf { it.isNotBlank() }
+
+            val effectiveCarrier = preferredTransport?.carrier?.takeIf { it.isNotBlank() }
+                ?: primaryDispatch?.carrier?.takeIf { it.isNotBlank() }
+                ?: delivery.supplier.ifBlank { delivery.principal }.takeIf { it.isNotBlank() }
+
+            val weightSummary = computeDeliveryCumulativeWeight(delivery, delUnits)
+
+            GateLogisticsPackage(
+                deliveries = allRelatedDeliveries,
+                primaryDelivery = delivery,
+                transport = preferredTransport,
+                dispatch = primaryDispatch,
+                linkedDispatches = linkedDispatches,
+                units = delUnits,
+                effectiveRamp = effectiveRamp,
+                effectivePlate = effectivePlate,
+                effectiveCarrier = effectiveCarrier,
+                effectiveReference = delivery.reference,
+                totalWeightKg = weightSummary.effectiveTotalWeightKg,
+                isDeliverySuggestedOnly = transportDeliverySuggestionOnly,
+                isDispatchSuggestedOnly = false
+            )
+        }
+
+    fun packageForDispatch(dispatch: GateDispatch): GateLogisticsPackage =
+        dispatchPackageCache.getOrPut(dispatch.id) {
+            val dispUnits = unitsByDispatchId[dispatch.id].orEmpty()
+            val unitDeliveryIds = LinkedHashSet<String>()
+            for (u in dispUnits) {
+                if (deliveriesById.containsKey(u.deliveryId)) {
+                    unitDeliveryIds.add(u.deliveryId)
+                }
+            }
+            val normDispPlate = normalizeGateLicensePlate(dispatch.vehicle)
+            val normRef = dispatch.reference.trim().uppercase(Locale.ROOT)
+
+            val transportCandidates = LinkedHashSet<GateTransportVisit>()
+            transportsByDispatchId[dispatch.id]?.let(transportCandidates::addAll)
+            if (normDispPlate.length >= 4) {
+                transportsByNormPlate[normDispPlate]?.forEach { t ->
+                    if (t.dispatchId.isNullOrBlank()) transportCandidates.add(t)
+                }
+            }
+            if (normRef.isNotEmpty()) {
+                unlinkedDispatchTransportsByRef[normRef]?.let(transportCandidates::addAll)
+            }
+            for (delId in unitDeliveryIds) {
+                unlinkedDispatchTransportsByDeliveryId[delId]?.let(transportCandidates::addAll)
+            }
+
+            val preferredTransport = selectPreferredTransport(transportCandidates.toList())
+                ?: if (normDispPlate.length >= 4) {
+                    transportsByNormPlate[normDispPlate]?.let(::selectPreferredTransport)
+                } else null
+
+            val linkedDeliveries = buildList {
+                unitDeliveryIds.mapNotNull { deliveriesById[it] }.forEach(::add)
+                preferredTransport?.deliveryId?.let { tid ->
+                    deliveriesById[tid]?.takeIf { d -> none { it.id == d.id } }?.let(::add)
+                }
+            }.sortedWith(compareBy<GateDelivery>({ it.closedAt != null }, { -it.createdAt }))
+
+            val primaryDelivery = linkedDeliveries.firstOrNull()
+            val effectiveRamp = dispatch.ramp?.takeIf { it.isNotBlank() }
+                ?: preferredTransport?.let { extractRampFromTransportNotes(it.notes) }
+                ?: primaryDelivery?.ramp?.takeIf { it.isNotBlank() }
+
+            val effectivePlate = preferredTransport?.licensePlate?.takeIf { it.isNotBlank() }
+                ?: dispatch.vehicle.takeIf { it.isNotBlank() }
+
+            val effectiveCarrier = dispatch.carrier.takeIf { it.isNotBlank() }
+                ?: preferredTransport?.carrier?.takeIf { it.isNotBlank() }
+                ?: primaryDelivery?.supplier?.ifBlank { primaryDelivery.principal }?.takeIf { it.isNotBlank() }
+
+            val weighedSum = dispUnits.mapNotNull { it.grossWeightKg }.takeIf { it.isNotEmpty() }?.sum()
+                ?: primaryDelivery?.grossWeightKg
+
+            GateLogisticsPackage(
+                deliveries = linkedDeliveries,
+                primaryDelivery = primaryDelivery,
+                transport = preferredTransport,
+                dispatch = dispatch,
+                linkedDispatches = listOf(dispatch),
+                units = dispUnits,
+                effectiveRamp = effectiveRamp,
+                effectivePlate = effectivePlate,
+                effectiveCarrier = effectiveCarrier,
+                effectiveReference = dispatch.reference,
+                totalWeightKg = weighedSum,
+                isDeliverySuggestedOnly = false,
+                isDispatchSuggestedOnly = preferredTransport != null && preferredTransport.dispatchId != dispatch.id
+            )
+        }
+
+    fun packageForTransport(visit: GateTransportVisit): GateLogisticsPackage =
+        transportPackageCache.getOrPut(visit.id) {
+            var delivery = visit.deliveryId?.let { deliveriesById[it] }
+            var dispatch = visit.dispatchId?.let { dispatchesById[it] }
+            var deliverySuggested = false
+            var dispatchSuggested = false
+
+            if (delivery == null && dispatch != null) {
+                delivery = unitsByDispatchId[dispatch.id].orEmpty()
+                    .mapNotNull { deliveriesById[it.deliveryId] }
+                    .distinctBy { it.id }
+                    .sortedWith(compareBy<GateDelivery>({ it.closedAt != null }, { -it.createdAt }))
+                    .firstOrNull()
+            }
+            if (dispatch == null && delivery != null) {
+                val unitDispatchIds = unitsByDeliveryId[delivery.id].orEmpty().mapNotNull { it.dispatchId }.distinct()
+                dispatch = selectPreferredDispatch(unitDispatchIds.mapNotNull { dispatchesById[it] })
+            }
+
+            if (delivery == null && visit.status != GateTransportStatus.CHECKED_OUT) {
+                val suggested = findSuggestedDeliveryForTransport(visit.referenceNumber, visit.carrier, deliveries)
+                if (suggested != null) {
+                    delivery = suggested
+                    deliverySuggested = true
+                }
+            }
+            if (dispatch == null && visit.status != GateTransportStatus.CHECKED_OUT) {
+                val suggested = findSuggestedDispatchForTransport(visit.licensePlate, visit.referenceNumber, visit.carrier, dispatches)
+                if (suggested != null) {
+                    dispatch = suggested
+                    dispatchSuggested = true
+                }
+            }
+
+            val relatedDeliveries = buildList {
+                val seen = hashSetOf<String>()
+                delivery?.let {
+                    if (seen.add(it.id)) add(it)
+                }
+                dispatch?.let { disp ->
+                    unitsByDispatchId[disp.id].orEmpty().forEach { u ->
+                        if (seen.add(u.deliveryId)) {
+                            deliveriesById[u.deliveryId]?.let(::add)
+                        }
+                    }
+                }
+            }
+
+            val relatedUnits = when {
+                dispatch != null -> unitsByDispatchId[dispatch.id].orEmpty()
+                delivery != null -> unitsByDeliveryId[delivery.id].orEmpty()
+                else -> emptyList()
+            }
+
+            val effectiveRamp = extractRampFromTransportNotes(visit.notes)
+                ?: delivery?.ramp?.takeIf { it.isNotBlank() }
+                ?: dispatch?.ramp?.takeIf { it.isNotBlank() }
+
+            val effectiveCarrier = visit.carrier.takeIf { it.isNotBlank() }
+                ?: dispatch?.carrier?.takeIf { it.isNotBlank() }
+                ?: delivery?.supplier?.ifBlank { delivery.principal }?.takeIf { it.isNotBlank() }
+
+            val weightKg = relatedUnits.mapNotNull { it.grossWeightKg }.takeIf { it.isNotEmpty() }?.sum()
+                ?: delivery?.grossWeightKg
+
+            GateLogisticsPackage(
+                deliveries = relatedDeliveries,
+                primaryDelivery = delivery,
+                transport = visit,
+                dispatch = dispatch,
+                linkedDispatches = listOfNotNull(dispatch),
+                units = relatedUnits,
+                effectiveRamp = effectiveRamp,
+                effectivePlate = visit.licensePlate.takeIf { it.isNotBlank() },
+                effectiveCarrier = effectiveCarrier,
+                effectiveReference = visit.referenceNumber.ifBlank { delivery?.reference ?: dispatch?.reference },
+                totalWeightKg = weightKg,
+                isDeliverySuggestedOnly = deliverySuggested,
+                isDispatchSuggestedOnly = dispatchSuggested
+            )
+        }
+}
+
 
 

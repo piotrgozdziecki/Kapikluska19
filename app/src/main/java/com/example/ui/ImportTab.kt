@@ -174,7 +174,7 @@ fun decodeSampledBitmapFromUri(context: android.content.Context, uri: Uri, maxDi
 
         applyExifOrientation(decoded, orientation)
     } catch (e: Exception) {
-        e.printStackTrace()
+        android.util.Log.w("ImportTab", "Failed to decode image bitmap", e)
         null
     }
 }

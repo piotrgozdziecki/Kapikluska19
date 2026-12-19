@@ -161,6 +161,8 @@ sealed class Screen(
     )
 }
 
+private val SECTOR_WIDGET_KEYS = listOf("PATON", "B25", "B10", "WC")
+
 @Composable
 fun SectorWidgetPanel(viewModel: AppViewModel, onClose: (() -> Unit)? = null) {
     val inbound by viewModel.inboundPackages.collectAsState()
@@ -222,9 +224,9 @@ fun SectorWidgetPanel(viewModel: AppViewModel, onClose: (() -> Unit)? = null) {
 
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val sectorCols = if (maxWidth < 360.dp) 2 else 4
-            val sectors = listOf("PATON", "B25", "B10", "WC")
+            val rows = remember(sectorCols) { SECTOR_WIDGET_KEYS.chunked(sectorCols) }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                sectors.chunked(sectorCols).forEach { rowSectors ->
+                rows.forEach { rowSectors ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -351,7 +353,7 @@ fun MainScreen(
     val density = LocalDensity.current
     val collapseTriggerPx = remember(density) { with(density) { 44.dp.toPx() } }
     val expandTriggerPx = remember(density) { with(density) { 22.dp.toPx() } }
-    var scrollAccumulator by remember { mutableFloatStateOf(0f) }
+    val scrollAccumulator = remember { FloatArray(1) }
 
     val headerNestedScroll = remember(collapseTriggerPx, expandTriggerPx) {
         object : NestedScrollConnection {
@@ -364,18 +366,20 @@ fun MainScreen(
                 if (kotlin.math.abs(dy) < 0.5f) return Offset.Zero
                 if (dy < 0f) {
                     // User scrolled content downward -> accumulate negative delta & collapse header
-                    scrollAccumulator = if (scrollAccumulator > 0f) dy else scrollAccumulator + dy
-                    if (scrollAccumulator <= -collapseTriggerPx && isHeaderExpanded) {
+                    val next = if (scrollAccumulator[0] > 0f) dy else scrollAccumulator[0] + dy
+                    scrollAccumulator[0] = next
+                    if (next <= -collapseTriggerPx && isHeaderExpanded) {
                         isHeaderExpanded = false
                         showSectorWidget = false
-                        scrollAccumulator = 0f
+                        scrollAccumulator[0] = 0f
                     }
                 } else {
                     // User scrolled content upward -> reveal header smoothly
-                    scrollAccumulator = if (scrollAccumulator < 0f) dy else scrollAccumulator + dy
-                    if (scrollAccumulator >= expandTriggerPx && !isHeaderExpanded) {
+                    val next = if (scrollAccumulator[0] < 0f) dy else scrollAccumulator[0] + dy
+                    scrollAccumulator[0] = next
+                    if (next >= expandTriggerPx && !isHeaderExpanded) {
                         isHeaderExpanded = true
-                        scrollAccumulator = 0f
+                        scrollAccumulator[0] = 0f
                     }
                 }
                 return Offset.Zero
@@ -386,7 +390,7 @@ fun MainScreen(
     LaunchedEffect(currentRoute) {
         isHeaderExpanded = true
         showSectorWidget = false
-        scrollAccumulator = 0f
+        scrollAccumulator[0] = 0f
     }
 
     LaunchedEffect(showSectorWidget) {
@@ -452,7 +456,7 @@ fun MainScreen(
                             inboundFlow = viewModel.inboundPackages,
                             onExpandHeader = {
                                 isHeaderExpanded = true
-                                scrollAccumulator = 0f
+                                scrollAccumulator[0] = 0f
                             },
                             onSelectTab = { screen ->
                                 if (currentRoute != screen.route) {
@@ -478,7 +482,7 @@ fun MainScreen(
                             OutlinedButton(
                                 onClick = {
                                     isHeaderExpanded = true
-                                    scrollAccumulator = 0f
+                                    scrollAccumulator[0] = 0f
                                 },
                                 border = BorderStroke(1.dp, BorderLight),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),

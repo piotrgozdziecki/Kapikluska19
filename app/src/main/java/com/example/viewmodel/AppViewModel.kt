@@ -2171,7 +2171,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            android.util.Log.w("AppViewModel", "Success haptic failed", e)
         }
     }
 
@@ -2187,7 +2187,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            android.util.Log.w("AppViewModel", "Duplicate haptic failed", e)
         }
     }
 
@@ -2203,7 +2203,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            android.util.Log.w("AppViewModel", "Error haptic failed", e)
         }
     }
 
@@ -2214,8 +2214,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             isScanProcessing.value = true
             try {
                 scanMutex.withLock {
-                    // Micro-yield to present clear visual feedback (shimmer & pulse)
-                    kotlinx.coroutines.delay(120L)
+                    kotlinx.coroutines.yield()
                     executeCoreScan(rawCode, mode)
                 }
             } finally {

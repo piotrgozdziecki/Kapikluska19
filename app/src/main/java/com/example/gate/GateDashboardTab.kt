@@ -1513,24 +1513,25 @@ private fun GateDashboardUnifiedPackagesSection(
     var showAll by remember { mutableStateOf(false) }
 
     val packages = remember(deliveries, dispatches, transports, allUnits) {
+        val index = GatePackageIndex(deliveries, allUnits, dispatches, transports)
         val result = mutableListOf<GateLogisticsPackage>()
         val coveredTransportIds = mutableSetOf<String>()
         val coveredDispatchIds = mutableSetOf<String>()
 
         deliveries.sortedByDescending { it.updatedAt }.forEach { del ->
-            val pkg = resolvePackageForDelivery(del, deliveries, allUnits, dispatches, transports)
+            val pkg = index.packageForDelivery(del)
             result.add(pkg)
             pkg.transport?.let { coveredTransportIds.add(it.id) }
             pkg.linkedDispatches.forEach { coveredDispatchIds.add(it.id) }
         }
         transports.filter { it.id !in coveredTransportIds }.sortedByDescending { it.checkInTime }.forEach { tr ->
-            val pkg = resolvePackageForTransport(tr, deliveries, allUnits, dispatches, transports)
+            val pkg = index.packageForTransport(tr)
             result.add(pkg)
             coveredTransportIds.add(tr.id)
             pkg.linkedDispatches.forEach { coveredDispatchIds.add(it.id) }
         }
         dispatches.filter { it.id !in coveredDispatchIds }.sortedByDescending { it.updatedAt }.forEach { disp ->
-            result.add(resolvePackageForDispatch(disp, deliveries, allUnits, dispatches, transports))
+            result.add(index.packageForDispatch(disp))
         }
         result
     }

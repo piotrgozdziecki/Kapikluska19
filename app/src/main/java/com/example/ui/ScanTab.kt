@@ -79,6 +79,8 @@ import kotlinx.coroutines.launch
 private val SCAN_STATUS_OPTIONS = listOf("OCZEKIWANIE", "ZOSTAJE")
 private val SCAN_SECTOR_GRID_PAIRS = listOf(listOf("PATON", "B25"), listOf("B10", "WC"))
 private val SCAN_HISTORY_FILTERS = listOf("WSZYSTKIE", "DHL", "FEDEX", "PATON", "B25", "B10", "WC", "ZOSTAJE")
+private val SCAN_SECTOR_KEYS = listOf("PATON", "B25", "B10", "WC")
+private val VALID_SCAN_DESTS = setOf("PATON", "B25", "B10", "WC", "ZOSTAJE")
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -111,8 +113,17 @@ fun ScanTab(viewModel: AppViewModel) {
     val isAdmin by viewModel.isAdminState.collectAsState()
     val isPiotrAdmin = isAdmin || viewModel.isAdmin()
 
-    val pendingCount = remember(inboundPackages) { inboundPackages.count { it.status == "OCZEKIWANIE" } }
-    val zostajeCount = remember(inboundPackages) { inboundPackages.count { it.status == "ZOSTAJE" } }
+    val (pendingCount, zostajeCount) = remember(inboundPackages) {
+        var pending = 0
+        var zostaje = 0
+        for (pkg in inboundPackages) {
+            when (pkg.status) {
+                "OCZEKIWANIE" -> pending++
+                "ZOSTAJE" -> zostaje++
+            }
+        }
+        pending to zostaje
+    }
     val issuedCount = historyPackages.size
     val inboundByAwb = remember(inboundPackages) { inboundPackages.associateBy { it.awb } }
     val doneCounts = remember(historyPackages) { historyPackages.groupBy { it.dest } }
@@ -1058,7 +1069,7 @@ fun ScanTab(viewModel: AppViewModel) {
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                listOf("PATON", "B25", "B10", "WC").forEach { sec ->
+                                SCAN_SECTOR_KEYS.forEach { sec ->
                                     val secAccent = when (sec) {
                                         "PATON" -> NeonPaton
                                         "B25" -> NeonB25
@@ -1442,7 +1453,7 @@ fun ScanTab(viewModel: AppViewModel) {
                     key = { index, entry -> "${filteredHistory.size - index}_${entry.time}_${entry.awb}_${entry.dest}" },
                     contentType = { _, _ -> "scan_history_row" }
                 ) { _, entry ->
-                    val entryIsError = entry.dest !in listOf("PATON", "B25", "B10", "WC", "ZOSTAJE")
+                    val entryIsError = entry.dest !in VALID_SCAN_DESTS
                     val entryColor = when (entry.dest) {
                         "PATON" -> NeonPaton
                         "B25" -> NeonB25

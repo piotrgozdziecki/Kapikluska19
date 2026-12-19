@@ -2097,7 +2097,11 @@ fun SummaryTab(viewModel: AppViewModel) {
                 }
             }
         } else {
-            itemsIndexed(historyPackages.take(15), key = { _, h -> "${h.id}_${h.awb}" }) { _, h ->
+            itemsIndexed(
+                items = historyPackages.take(15),
+                key = { _, h -> "${h.id}_${h.awb}" },
+                contentType = { _, _ -> "history_row" }
+            ) { _, h ->
                 val sColor = when (h.dest) {
                     "PATON" -> MonochromeTier1
                     "B25" -> MonochromeTier2
