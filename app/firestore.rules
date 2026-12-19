@@ -110,7 +110,8 @@ service cloud.firestore {
       return data.keys().hasAll(['username', 'roles', 'updatedAt', 'updatedByUid', 'serverUpdatedAt'])
         && data.keys().hasOnly(['username', 'roles', 'updatedAt', 'updatedByUid', 'serverUpdatedAt'])
         && data.username is string && data.username.size() >= 1 && data.username.size() <= 140
-        && data.roles is list && data.roles.size() <= 5
+        && data.roles is list && data.roles.size() <= 3
+        && data.roles.hasOnly(['OFFICE', 'WAREHOUSE', 'MANAGER'])
         && data.updatedAt is int && data.updatedAt >= 0
         && data.updatedByUid is string && data.updatedByUid == request.auth.uid
         && data.serverUpdatedAt is timestamp && data.serverUpdatedAt <= request.time;
@@ -122,11 +123,13 @@ service cloud.firestore {
     }
 
     match /gate_user_roles/{roleId} {
+      // Role assignments are security-sensitive: only an established administrator can change them.
+      // Authenticated warehouse users may read assignments so the app can apply the correct UI permissions.
       allow read: if isWarehouseUser();
-      allow create, update: if isWarehouseUser()
+      allow create, update: if isAdminUser()
         && isSafeDocId(roleId)
         && isValidGateUserRole(request.resource.data);
-      allow delete: if isWarehouseUser() && isSafeDocId(roleId);
+      allow delete: if isAdminUser() && isSafeDocId(roleId);
     }
 
     match /packages/{packageId} {
