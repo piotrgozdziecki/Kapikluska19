@@ -484,6 +484,47 @@ class GateStoreTest {
     }
 
     @Test
+    fun `check in rejects missing or closed operation links without registering transport`() {
+        val missingDelivery = store.checkInTransport(
+            licensePlate = "DW 90001",
+            carrier = "Transport",
+            deliveryId = "missing-delivery",
+            operatorName = "Jan"
+        )
+        assertTrue(missingDelivery is GateResult.Error)
+
+        val missingDispatch = store.checkInTransport(
+            licensePlate = "DW 90002",
+            carrier = "Transport",
+            dispatchId = "missing-dispatch",
+            operatorName = "Jan"
+        )
+        assertTrue(missingDispatch is GateResult.Error)
+
+        val delivery = (store.createDelivery(
+            reference = "AWZ-CLOSED-LINK",
+            kind = GateDeliveryKind.IMPORT,
+            supplier = "Dostawca",
+            plannedUnits = 1,
+            grossWeightKg = 100.0,
+            alley = "AL-01",
+            notes = "",
+            operatorName = "Jan"
+        ) as GateResult.Success).value
+        store.confirmArrival(delivery.id, "R-01", "Jan")
+        assertTrue(store.closeDelivery(delivery.id, "Jan") is GateResult.Success)
+
+        val closedDelivery = store.checkInTransport(
+            licensePlate = "DW 90003",
+            carrier = "Transport",
+            deliveryId = delivery.id,
+            operatorName = "Jan"
+        )
+        assertTrue(closedDelivery is GateResult.Error)
+        assertTrue(store.listTransports().isEmpty())
+    }
+
+    @Test
     fun `verify ramp time slot reservations and conflict rejection on overlapping windows`() {
         val (slotStart, slotEnd) = slotBoundsForDay(0, GATE_SLOT_WINDOWS[1])
 

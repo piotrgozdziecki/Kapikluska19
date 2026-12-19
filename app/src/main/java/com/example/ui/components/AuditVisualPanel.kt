@@ -116,34 +116,34 @@ fun AuditVisualSection(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AuditTagBadge("v1.4 • 12.2026 AUDYT", ChromePlatinum)
-                    AuditTagBadge("AI-ASSISTED", ChromeSilver)
-                    AuditTagBadge("~59 400 LOC", ChromeSilver)
+                    AuditTagBadge("BASELINE ed32174", ChromePlatinum)
+                    AuditTagBadge("CI PASS", ChromeSilver)
+                    AuditTagBadge("18 STRON", ChromeSilver)
                 }
                 Text(
-                    text = "KapiKluska WMS & Global v1.4 • Stan faktyczny bez zawyżeń",
+                    text = "KapiKluska WMS • porównanie baseline i wdrożenia",
                     color = TextPrimary,
                     fontFamily = SpaceGroteskFontFamily,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "54 515 LOC Kotlin (76 plików) + :8080 • 92 testy JVM/UI + 9 reguł • Brak pentestu 3P",
+                    text = "Wdrożony SHA d53c3c6 • CI run 50413705626 • patch GATE lokalny: niezweryfikowany",
                     color = TextSecondary,
                     fontSize = 9.2.sp
                 )
             }
         }
 
-        // 4 Core Honest Metrics (AI cost vs Software House vs Real TCO vs Potential)
+        // Verified repository delta and CI status
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            AuditStatTile("KOSZT Z AI", "~75 tys. zł", ChromePlatinum, Modifier.weight(1.15f))
-            AuditStatTile("SOFT. HOUSE", "~250 tys. zł", ChromeSilver, Modifier.weight(1.2f))
-            AuditStatTile("TCO 3 LATA", "~158 tys. zł", TextPrimary, Modifier.weight(1.15f))
-            AuditStatTile("ZADATKI", "8.2 / 10", ChromePlatinum, Modifier.weight(1.0f))
+            AuditStatTile("ZMIANY", "5 commitów", ChromePlatinum, Modifier.weight(1.15f))
+            AuditStatTile("ZAKRES", "16 plików", ChromeSilver, Modifier.weight(1.2f))
+            AuditStatTile("CI d53c3c6", "PASS", TextPrimary, Modifier.weight(1.15f))
+            AuditStatTile("GATE PATCH", "PENDING", MicroStatusWarning, Modifier.weight(1.0f))
         }
 
         // Interactive Sub-Tab Switcher (2 clean rows so text never clips on 360dp phones)
@@ -237,7 +237,7 @@ private fun AuditChartsPane() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "REALISTYCZNE TCO 3 LATA (6 STANOWISK, 12.2026)",
+                    "ORIENTACYJNE TCO 3 LATA (6 STANOWISK, 12.2026)",
                     color = ChromePlatinum,
                     fontSize = 9.5.sp,
                     fontWeight = FontWeight.Bold,
@@ -342,7 +342,7 @@ private fun AuditChartsPane() {
             val radarScores = remember {
                 listOf(
                     "Bezpieczeństwo kodu" to 0.85f,
-                    "AI Gemini 4 + ML Kit" to 0.85f,
+                    "Firebase AI + ML Kit" to 0.85f,
                     "Sync & Dual App" to 0.82f,
                     "UX/Menu, ZPL & :8080" to 0.83f,
                     "Testy w hali / E2E" to 0.65f
@@ -401,10 +401,10 @@ private fun AuditChartsPane() {
             )
             val verificationBars = remember {
                 listOf(
-                    AuditChartBar("Testy JVM & Robolectric UI", "92 testy przechodzą lokalnie (Gate allowPrune, IMAP, OCR, 360dp, PDF)", 100f, "92 / 92 OK", MonochromeTier1),
-                    AuditChartBar("Reguły Firestore (Emulator)", "Zero-Trust i role zweryfikowane lokalnie", 100f, "9 / 9 OK", MonochromeTier2),
-                    AuditChartBar("Testy na fizycznej Zebra ZM600", "Brak logów druku z docelowej drukarki w repo", 8f, "0% (HALA)", MicroStatusWarning),
-                    AuditChartBar("Obciążenie zmiany (Dual App / 6 tel.)", "Wymaga testu pełnej zmiany na magazynie", 8f, "0% (HALA)", MicroStatusWarning),
+                    AuditChartBar("CI dla wdrożonego SHA d53c3c6", "Run 50413705626: testy JVM, Android Lint i debug APK zakończone powodzeniem", 100f, "PASS (CI)", MonochromeTier1),
+                    AuditChartBar("Reguły Firestore + GitHub Pages", "Emulator reguł i deploy Pages zakończyły się powodzeniem w tym samym workflow", 100f, "PASS (CI)", MonochromeTier2),
+                    AuditChartBar("Lokalny patch GATE", "Nie należy do d53c3c6; build/test zablokowany przy pobieraniu AGP 9.1.1", 0f, "NIEZWERYFIKOWANY", MicroStatusWarning),
+                    AuditChartBar("Testy sprzętowe", "Brak testów na fizycznej Zebra i pełnej zmianie magazynowej", 0f, "BRAK", MicroStatusWarning),
                     AuditChartBar("Pentest 3P / Audyt RODO", "Brak zewnętrznej certyfikacji bezpieczeństwa", 4f, "BRAK 3P", MicroStatusError)
                 )
             }
@@ -440,7 +440,7 @@ internal fun AuditValuationWbsPane() {
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    "REALNA WYCENA POLSKA 12.2026",
+                    "ORIENTACYJNA ESTYMACJA POLSKA 12.2026",
                     color = ChromeSilver,
                     fontSize = 9.5.sp,
                     fontWeight = FontWeight.Bold
@@ -471,7 +471,7 @@ internal fun AuditValuationWbsPane() {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                "REALNY NAKŁAD Z AI (~335 H / ~75 000 ZŁ NETTO)",
+                "ORIENTACYJNY NAKŁAD (SCENARIUSZ, NIE OFERTA)",
                 color = ChromePlatinum,
                 fontSize = 9.5.sp,
                 fontWeight = FontWeight.Bold
@@ -481,9 +481,9 @@ internal fun AuditValuationWbsPane() {
                 listOf(
                     AuditChartBar("Chmura LIVE, Dual App & Outbox", "Firestore, Browser OAuth, Room SyncQueue, SQLite WAL", 20.45f, "20 450 zł (90h)", MonochromeTier1),
                     AuditChartBar("Gate CFS, Paczki & T1/MRN", "Menu Pulpit, <- MENU, Alejki, Wagi, AwbValidator, T1", 19.80f, "19 800 zł (90h)", MonochromeTier2),
-                    AuditChartBar("Gemini 4 AI, UX 48dp, ML Kit & Audio", "AI Logic, Zwijany Header, FlowRow, 6-PCM + TTS", 15.65f, "15 650 zł (70h)", MonochromeTier3),
+                    AuditChartBar("Firebase AI, UX 48dp, ML Kit & Audio", "AI Logic, Zwijany Header, FlowRow, 6-PCM + TTS", 15.65f, "15 650 zł (70h)", MonochromeTier3),
                     AuditChartBar("Zebra ZPL II, LAN :8080 & Web", "TCP 9100, ~HS, LocalWebServer + admin_panel.html", 9.90f, "9 900 zł (45h)", MonochromeTier4),
-                    AuditChartBar("Vault AES-GCM, Reguły & Testy", "Keystore, App Check, 92 testy JVM/UI + 9 reguł, KSP 2.3.6", 9.20f, "9 200 zł (40h)", MonochromeTier5)
+                    AuditChartBar("Vault AES-GCM, Reguły & Testy", "Keystore, App Check, testy JVM i emulatora Firestore w CI", 9.20f, "9 200 zł (40h)", MonochromeTier5)
                 )
             }
 

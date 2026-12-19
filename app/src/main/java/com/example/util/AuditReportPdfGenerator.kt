@@ -17,15 +17,12 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 object AuditReportPdfGenerator {
 
     private const val PAGE_WIDTH = 595  // A4 at 72 dpi
     private const val PAGE_HEIGHT = 842 // A4 at 72 dpi
-    const val TOTAL_PAGES = 17
+    const val TOTAL_PAGES = 18
 
     // Kolory Brandowe & Statusowe
     private val COLOR_PRIMARY = Color.rgb(15, 23, 42)        // Slate 900
@@ -45,60 +42,56 @@ object AuditReportPdfGenerator {
         val outputFile = File(context.cacheDir, "Audyt_Techniczny_KapiKluska_WMS.pdf")
         val heroBitmap = loadScaledDrawableBitmap(context, R.drawable.img_audit_hero_architecture, 900, 480)
         val techStackBitmap = loadScaledDrawableBitmap(context, R.drawable.img_audit_tech_stack, 800, 600)
+        val pdfDocument = PdfDocument()
         try {
-            val pdfDocument = PdfDocument()
-            try {
-                renderPage1CoverAndSummary(pdfDocument, 1, heroBitmap)
-                renderPage2SystemArchitecture(pdfDocument, 2, techStackBitmap)
-                renderPage3GateCfsGlobal(pdfDocument, 3)
-                renderPage4CloudSyncAndMultiUser(pdfDocument, 4)
-                renderPage5PaczkiAndT1Mrn(pdfDocument, 5)
-                renderPage6ScannerAndDualAiVision(pdfDocument, 6)
-                renderPage7AudioPcmTtsAndMail(pdfDocument, 7)
-                renderPage8DatabaseIntegrityAndCache(pdfDocument, 8)
-                renderPage9HttpServerAndControlTower(pdfDocument, 9)
-                renderPage10ZebraZm600AndIot(pdfDocument, 10)
-                renderPage11SecurityVaultRulesNis2(pdfDocument, 11)
-                renderPage12BcpDisasterRecovery(pdfDocument, 12)
-                AuditPdfMarketAndSchemas.renderPage13ExpandedBenchmarking(
-                    doc = pdfDocument,
-                    pageNum = 13,
-                    renderHeader = ::renderHeader,
-                    renderFooter = ::renderFooter,
-                    drawBadge = ::drawBadge,
-                    drawCard = ::drawCard
-                )
-                AuditPdfMarketAndSchemas.renderPage14SourcesAndMethodology(
-                    doc = pdfDocument,
-                    pageNum = 14,
-                    renderHeader = ::renderHeader,
-                    renderFooter = ::renderFooter,
-                    drawBadge = ::drawBadge,
-                    drawCard = ::drawCard
-                )
-                AuditPdfMarketAndSchemas.renderPage15PotentialAndScalingAssessment(
-                    doc = pdfDocument,
-                    pageNum = 15,
-                    renderHeader = ::renderHeader,
-                    renderFooter = ::renderFooter,
-                    drawBadge = ::drawBadge,
-                    drawCard = ::drawCard
-                )
-                renderPage16FinancialWbsAndTco(pdfDocument, 16)
-                renderPage17SlaQaAndHandover(pdfDocument, 17)
+            renderPage1CoverAndSummary(pdfDocument, 1, heroBitmap)
+            renderPage2SystemArchitecture(pdfDocument, 2, techStackBitmap)
+            renderPage3GateCfsGlobal(pdfDocument, 3)
+            renderPage4CloudSyncAndMultiUser(pdfDocument, 4)
+            renderPage5PaczkiAndT1Mrn(pdfDocument, 5)
+            renderPage6ScannerAndDualAiVision(pdfDocument, 6)
+            renderPage7AudioPcmTtsAndMail(pdfDocument, 7)
+            renderPage8DatabaseIntegrityAndCache(pdfDocument, 8)
+            renderPage9HttpServerAndControlTower(pdfDocument, 9)
+            renderPage10ZebraZm600AndIot(pdfDocument, 10)
+            renderPage11SecurityVaultRulesNis2(pdfDocument, 11)
+            renderPage12BcpDisasterRecovery(pdfDocument, 12)
+            AuditPdfMarketAndSchemas.renderPage13ExpandedBenchmarking(
+                doc = pdfDocument,
+                pageNum = 13,
+                renderHeader = ::renderHeader,
+                renderFooter = ::renderFooter,
+                drawBadge = ::drawBadge,
+                drawCard = ::drawCard
+            )
+            AuditPdfMarketAndSchemas.renderPage14SourcesAndMethodology(
+                doc = pdfDocument,
+                pageNum = 14,
+                renderHeader = ::renderHeader,
+                renderFooter = ::renderFooter,
+                drawBadge = ::drawBadge,
+                drawCard = ::drawCard
+            )
+            AuditPdfMarketAndSchemas.renderPage15PotentialAndScalingAssessment(
+                doc = pdfDocument,
+                pageNum = 15,
+                renderHeader = ::renderHeader,
+                renderFooter = ::renderFooter,
+                drawBadge = ::drawBadge,
+                drawCard = ::drawCard
+            )
+            renderPage16FinancialWbsAndTco(pdfDocument, 16)
+            renderPage17SlaQaAndHandover(pdfDocument, 17)
+            renderPage18BaselineComparison(pdfDocument, 18)
 
-                FileOutputStream(outputFile).use { out ->
-                    pdfDocument.writeTo(out)
-                }
-                return outputFile
-            } finally {
-                runCatching { pdfDocument.close() }
-                runCatching { heroBitmap?.recycle() }
-                runCatching { techStackBitmap?.recycle() }
+            FileOutputStream(outputFile).use { out ->
+                pdfDocument.writeTo(out)
             }
-        } catch (_: Throwable) {
-            outputFile.writeText(generateFallbackReportText())
             return outputFile
+        } finally {
+            runCatching { pdfDocument.close() }
+            runCatching { heroBitmap?.recycle() }
+            runCatching { techStackBitmap?.recycle() }
         }
     }
 
@@ -153,7 +146,7 @@ object AuditReportPdfGenerator {
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         paint.textSize = 7.8f
         val dateStr = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
-        canvas.drawText("Data audytu: $dateStr | Rynek PL 12.2026 (AI-Assisted vs Software House) | Status: WYMAGANE TESTY HALI", 40f, 44f, paint)
+        canvas.drawText("Data audytu: $dateStr | Porównanie repozytorium i dowodów CI | Aktualizacja: strona 18", 40f, 44f, paint)
 
         paint.color = COLOR_ACCENT
         paint.strokeWidth = 1.5f
@@ -220,40 +213,37 @@ object AuditReportPdfGenerator {
         renderFooter(canvas, pageNum)
 
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        drawBadge(canvas, 40f, 60f, 365f, 18f, "AUDYT TECHNICZNY 12.2026: FAKTY Z KODU & REALNA WYCENA", COLOR_ACCENT_LIGHT, COLOR_ACCENT)
+        drawBadge(canvas, 40f, 60f, 365f, 18f, "AUDYT AKTUALIZACYJNY: BASELINE vs WERSJA WDROŻONA", COLOR_ACCENT_LIGHT, COLOR_ACCENT)
 
         paint.color = COLOR_PRIMARY
         paint.textSize = 18.5f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        canvas.drawText("RZETELNY AUDYT & WYCENA 12.2026", 40f, 98f, paint)
+        canvas.drawText("AUDYT ZMIAN I WERYFIKACJI", 40f, 98f, paint)
 
         paint.color = COLOR_TEXT_MUTED
         paint.textSize = 8.4f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-        canvas.drawText("KapiKluska WMS & Global v1.4 | Kod współtworzony z AI (AI-Assisted) • Dane bez zawyżeń marketingowych", 40f, 113f, paint)
+        canvas.drawText("KapiKluska WMS & Global • Android versionName 1.4 • stan repozytorium: 19.12.2026", 40f, 113f, paint)
 
         // Embedded Architecture Hero Illustration (left) + Honest Self-Assessment Radar Mini-Chart (right)
         drawRoundedBitmapCard(
             canvas,
             heroBitmap,
             RectF(40f, 122f, 388f, 232f),
-            "WIZUALIZACJA ARCHITEKTURY WMS • GATE CFS + PACZKI + GEMINI 4 AI"
+            "WIZUALIZACJA ARCHITEKTURY WMS • GATE CFS + PACZKI"
         )
 
         val radarCard = RectF(396f, 122f, 555f, 232f)
         drawCard(canvas, radarCard, Color.rgb(248, 250, 252), COLOR_ACCENT)
         paint.color = COLOR_PRIMARY
-        paint.textSize = 6.9f
+        paint.textSize = 8f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        canvas.drawText("SAMOOCENA KODU: 8.0/10 (BEZ 3P)", 405f, 134f, paint)
-        drawPdfRadarChart(
-            canvas = canvas,
-            cx = 475.5f,
-            cy = 183f,
-            radius = 34f,
-            scores = listOf(0.85f, 0.85f, 0.82f, 0.83f, 0.65f),
-            labels = listOf("SEC", "AI", "SYNC", "UX/ZPL", "HALA")
-        )
+        canvas.drawText("STATUS WERYFIKACJI", 405f, 140f, paint)
+        paint.textSize = 7.3f
+        paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+        listOf("CI: PASS • d53c3c6", "Testy + lint + APK debug", "Release: brak klucza", "GATE lokalnie: pending").forEachIndexed { index, text ->
+            canvas.drawText(text, 405f, 158f + index * 15f, paint)
+        }
 
         val summaryBox = RectF(40f, 240f, 555f, 356f)
         drawCard(canvas, summaryBox)
@@ -264,19 +254,18 @@ object AuditReportPdfGenerator {
         paint.color = COLOR_PRIMARY
         paint.textSize = 9.5f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        canvas.drawText("PODSUMOWANIE FAKTOGRAFICZNE (STAN NA 12.2026 • WERSJA 1.4)", 52f, 257f, paint)
+        canvas.drawText("PODSUMOWANIE PORÓWNANIA (stan: 19.12.2026)", 52f, 257f, paint)
 
         paint.color = COLOR_TEXT_MAIN
         paint.textSize = 7.7f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         val execLines = listOf(
-            "Zweryfikowany stan kodu (~59 400 LOC prod.: 54 515 LOC Kotlin / 76 plików + 4 889 LOC HTML/JS):",
-            "1) Zakres: Gate CFS (Pulpit + <- MENU), Paczki (zwijany nagłówek, Room SyncQueue, skaner",
-            "   720p/1080p, KSP 2.3.6, stabilny HUD bez migotania), T1/MRN, Gemini 4 AI i Dual-App OAuth.",
-            "2) Uczciwa wycena PL 12.2026: realny koszt odtworzenia z AI (~335 h x ~224 zł) = ~75 000 zł netto;",
-            "   tradycyjny Software House bez AI (~1 250 h x śr. 200 zł) = ~250 000 zł netto (potencjał: 8.2/10).",
-            "3) Ograniczenia: 92 testy JVM/Robolectric + 9 reguł Firestore działa lokalnie, ale brak testów",
-            "   fizycznych na hali (Zebra ZM600 / 6 tel.), brak API ERP oraz brak audytu 3P pentest/RODO."
+            "Zakres baseline ed32174 → wdrożony d53c3c6: 5 commitów, 16 plików, +515 / -148 linii.",
+            "1) Dodano PWA (manifest, offline, service worker), publikację GitHub Pages i artefakt APK.",
+            "2) Odświeżono motyw/nawigację Androida i responsywny układ GATE; workflow CI przeszedł.",
+            "3) CI 50413705626: testy JVM, Android Lint, debug APK, reguły Firestore i Pages: PASS.",
+            "4) Release APK pominięty bez stabilnego klucza podpisującego; brak testu hali i pentestu 3P.",
+            "5) Lokalna poprawka walidacji linków GATE nie należy do d53c3c6 i nie przeszła jeszcze testów."
         )
         var ey = 272f
         for (line in execLines) {
@@ -289,10 +278,10 @@ object AuditReportPdfGenerator {
         val tileHeight = 52f
         val startY = 364f
         val kpiData = listOf(
-            Triple("8.0 / 10", "SAMOOCENA (BEZ 3P)", COLOR_WARNING),
-            Triple("~75 tys. zł", "KOSZT Z AI (~335 H)", COLOR_SUCCESS),
-            Triple("~250 tys. zł", "SOFT. HOUSE (~1250 H)", COLOR_ACCENT),
-            Triple("8.2 / 10", "ZADATKI (POTENCJAŁ)", COLOR_PURPLE)
+            Triple("5", "COMMITÓW OD BASELINE", COLOR_ACCENT),
+            Triple("16", "PLIKÓW ZMIENIONYCH", COLOR_SUCCESS),
+            Triple("PASS", "CI DLA d53c3c6", COLOR_PRIMARY),
+            Triple("PENDING", "LOKALNY GATE PATCH", COLOR_WARNING)
         )
         for (i in kpiData.indices) {
             val tx = 40f + i * (tileWidth + 11.6f)
@@ -311,14 +300,14 @@ object AuditReportPdfGenerator {
         paint.color = COLOR_PRIMARY
         paint.textSize = 9.6f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        canvas.drawText("SPIS TREŚCI AUDYTU (16 ROZDZIAŁÓW — 17 STRON)", 40f, 434f, paint)
+        canvas.drawText("SPIS TREŚCI AUDYTU (17 ROZDZIAŁÓW — 18 STRON)", 40f, 434f, paint)
 
         val tocEntries = listOf(
             "Architektura Wielomodułowa Clean MVVM, Wektorowy Schemat Topologii & Stabilny HUD",
             "KapiKluska Global (Gate CFS Export/Import): Alejki, Wagi Sumaryczne, E-Brama, Rampy",
             "Multi-User & Dual-App Sync: Browser Google OAuth, Server-Confirmed LIVE & Outbox",
             "Moduł Paczki (Room SyncQueue) & Rejestr T1/MRN: AWB, Wielopaczki 1/N, Smart Paste",
-            "Skaner CameraX 720p/1080p + ML Kit & Pipeline Firebase AI Logic (Gemini 4 / 3.5 Lite)",
+            "Skaner CameraX + ML Kit & pipeline Firebase AI Logic",
             "Akustyka Hali: 6-Waveform AudioTrack PCM (tanh), TTS PL, Haptyka i Poczta SMTPS",
             "Trwałość Danych (Room SyncQueue + SQLite WAL + Firestore) i Higiena Cache 24h",
             "Autonomiczny Serwer HTTP :8080 & Web Control Tower (100% Offline JS/Fonty)",
@@ -328,8 +317,9 @@ object AuditReportPdfGenerator {
             "Porównanie 8 Systemów Komercyjnych & Matryca Funkcji (Base.com, Sello NX, Odoo, WMS PL)",
             "Rzetelny Wykaz Źródeł, Cenniki Publiczne Producentów i Granice Estymacji Rynkowej",
             "Ocena Zadatków Architektonicznych (8.2/10), Potencjał Skalowania i Mapa Kamieni Milowych",
-            "Realny Kosztorys (AI ~335 h / ~75k vs Soft. House ~1 250 h / ~250k) i TCO 7 Platform",
-            "Realne Koszty Utrzymania (SLA), Stan Testów (92+9 Lokalnych) & Raport Wdrożeń"
+            "Kosztorys i TCO platform (orientacyjne estymacje, nie oferty)",
+            "SLA, ograniczenia i status testów wdrożonego kodu",
+            "Porównanie baseline z wersją obecną i aktualny status weryfikacji"
         )
 
         var tocY = 452f
@@ -350,67 +340,6 @@ object AuditReportPdfGenerator {
         }
 
         doc.finishPage(page)
-    }
-
-    private fun drawPdfRadarChart(
-        canvas: Canvas,
-        cx: Float,
-        cy: Float,
-        radius: Float,
-        scores: List<Float>,
-        labels: List<String>
-    ) {
-        val count = scores.size.coerceAtLeast(3)
-        val stepAngle = (2.0 * PI / count).toFloat()
-        val startAngle = (-PI / 2.0).toFloat()
-        val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = COLOR_BORDER
-            style = Paint.Style.STROKE
-            strokeWidth = 0.9f
-        }
-        listOf(0.4f, 0.7f, 1.0f).forEach { lvl ->
-            val p = Path()
-            for (i in 0 until count) {
-                val a = startAngle + i * stepAngle
-                val x = cx + radius * lvl * cos(a)
-                val y = cy + radius * lvl * sin(a)
-                if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
-            }
-            p.close()
-            canvas.drawPath(p, gridPaint)
-        }
-        val polyPath = Path()
-        for (i in 0 until count) {
-            val a = startAngle + i * stepAngle
-            val v = scores[i].coerceIn(0.1f, 1.0f)
-            val x = cx + radius * v * cos(a)
-            val y = cy + radius * v * sin(a)
-            if (i == 0) polyPath.moveTo(x, y) else polyPath.lineTo(x, y)
-        }
-        polyPath.close()
-        val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(70, 22, 163, 74)
-            style = Paint.Style.FILL
-        }
-        val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = COLOR_SUCCESS
-            style = Paint.Style.STROKE
-            strokeWidth = 1.6f
-        }
-        canvas.drawPath(polyPath, fillPaint)
-        canvas.drawPath(polyPath, strokePaint)
-
-        val lblPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = COLOR_TEXT_MAIN
-            textSize = 6.2f
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        }
-        for (i in 0 until count) {
-            val a = startAngle + i * stepAngle
-            val lx = cx + (radius + 9f) * cos(a) - 7f
-            val ly = cy + (radius + 9f) * sin(a) + 2f
-            canvas.drawText(labels.getOrElse(i) { "" }, lx, ly, lblPaint)
-        }
     }
 
     // =========================================================================
@@ -435,7 +364,7 @@ object AuditReportPdfGenerator {
             canvas,
             techStackBitmap,
             RectF(40f, 112f, 240f, 272f),
-            "SKANER -> GEMINI 4 AI -> CLOUD -> ZEBRA"
+            "SKANER -> FIREBASE AI LOGIC -> CLOUD -> ZEBRA"
         )
 
         val boxUml = RectF(248f, 112f, 555f, 272f)
@@ -824,12 +753,12 @@ object AuditReportPdfGenerator {
         renderFooter(canvas, pageNum)
 
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        drawBadge(canvas, 40f, 62f, 315f, 18f, "ROZDZIAŁ 5: SKANER ML KIT & FIREBASE AI LOGIC (GEMINI 4)", COLOR_ACCENT_LIGHT, COLOR_ACCENT)
+        drawBadge(canvas, 40f, 62f, 315f, 18f, "ROZDZIAŁ 5: SKANER ML KIT & FIREBASE AI LOGIC", COLOR_ACCENT_LIGHT, COLOR_ACCENT)
 
         paint.color = COLOR_PRIMARY
         paint.textSize = 14f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        canvas.drawText("Silnik Skanera (<45 ms) oraz Pipeline Gemini 4 Hydrogen AI", 40f, 98f, paint)
+        canvas.drawText("Silnik skanera oraz pipeline Firebase AI Logic", 40f, 98f, paint)
 
         val box1 = RectF(40f, 112f, 555f, 290f)
         drawCard(canvas, box1)
@@ -913,7 +842,7 @@ object AuditReportPdfGenerator {
         paint.color = COLOR_PRIMARY
         paint.textSize = 8.2f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        canvas.drawText("BUDŻET CZASOWY I ODPORNOŚĆ PIPELINE'U GEMINI 4 AI:", 52f, 704f, paint)
+        canvas.drawText("BUDŻET CZASOWY I ODPORNOŚĆ PIPELINE'U FIREBASE AI LOGIC:", 52f, 704f, paint)
         val stages = listOf(
             Triple("1. Primary Stream (25s)", 145f, COLOR_ACCENT),
             Triple("2. Fallback 3.5-Flash-Lite (35s)", 175f, COLOR_SUCCESS),
@@ -1563,7 +1492,7 @@ object AuditReportPdfGenerator {
             listOf("2. KapiKluska Global (Gate CFS, Pulpit Menu, <- MENU, Rampy)", "60 h", "220 zł", "13 200 zł"),
             listOf("3. Room SyncQueue + SQLite Outbox + Firestore LIVE", "65 h", "230 zł", "14 950 zł"),
             listOf("4. Moduł Paczki + Skaner 720p/1080p ML Kit + T1/MRN", "30 h", "220 zł", "6 600 zł"),
-            listOf("5. Firebase AI Logic (Gemini 4 / 3.5 Lite) + REST AIza/AQ.", "25 h", "230 zł", "5 750 zł"),
+            listOf("5. Firebase AI Logic / integracja AI (szacunek).", "25 h", "230 zł", "5 750 zł"),
             listOf("6. UX Compose (Zwijany Header, FlowRow, Bez Migotania), PCM", "45 h", "220 zł", "9 900 zł"),
             listOf("7. Serwer HTTP :8080, Control Tower & /vendor/* Offline", "25 h", "220 zł", "5 500 zł"),
             listOf("8. Sterownik Zebra ZM600 (ZPL II, TCP 9100, ~HS, 7 kodów)", "20 h", "220 zł", "4 400 zł"),
@@ -1627,7 +1556,7 @@ object AuditReportPdfGenerator {
         paint.color = COLOR_PRIMARY
         paint.textSize = 13.5f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        canvas.drawText("Realne Koszty Utrzymania, Zweryfikowane Testy i Braki", 40f, 98f, paint)
+        canvas.drawText("Status walidacji i ograniczenia", 40f, 98f, paint)
 
         val slaCardWidth = 165f
         val slaCardHeight = 135f
@@ -1680,10 +1609,11 @@ object AuditReportPdfGenerator {
         paint.textSize = 7.9f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         val qaLines = listOf(
-            "✓ Zweryfikowano lokalnie (./gradlew :app:testDebugUnitTest): 92 testy JVM/Robolectric UI",
-            "  (allowPrune Gate, clearCutoff Paczki, IMAP {bytes}/STARTTLS, OCR tabel, skaner, AES-GCM, PDF).",
-            "✓ Zweryfikowano w emulatorze (firestore.test.js): 9/9 testów reguł Zero-Trust Firestore/Storage.",
-            "✓ AI OCR online działa przez Firebase AI Logic (gemini-helium/3.5-flash-lite); brak klucza .env.",
+            "✓ GitHub Actions run 50413705626 dla SHA d53c3c6: testy JVM, Android Lint i build debug APK.",
+            "✓ Ten sam workflow: testy reguł Firestore/Storage oraz publikacja PWA na GitHub Pages.",
+            "✓ Wynik workflow: success; sprawdzony 18.12.2026.",
+            "⚠ Bieżące poprawki robocze po d53c3c6 nie są objęte tym wynikiem CI.",
+            "⚠ Release APK pominięty: brak stabilnego klucza podpisującego w konfiguracji.",
             "✗ Brak testów z fizyczną drukarką Zebra ZM600: kompilator ZPL wymaga próbnych wydruków na hali.",
             "✗ Brak testów obciążeniowych pełnej zmiany (6 telefonów + Dual App Xiaomi przez 8 godzin).",
             "✗ Brak niezależnego pentestu / audytu RODO firmy trzeciej — bezpieczeństwo ocenione własnoręcznie."
@@ -1705,10 +1635,10 @@ object AuditReportPdfGenerator {
         paint.color = COLOR_TEXT_MAIN
         paint.textSize = 7.8f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-        canvas.drawText("Kod platformy KapiKluska v1.4 (~59 400 LOC prod., AI-assisted) przeszedł utwardzenie", 52f, 580f, paint)
-        canvas.drawText("multi-user (allowPrune Gate, mutex kolejki Room, STARTTLS IMAP) oraz testy (92+9).", 52f, 595f, paint)
-        canvas.drawText("AI Vision ze zdjęć działa online bez osobnego klucza dzięki Firebase AI Logic (+ ML Kit offline).", 52f, 610f, paint)
-        canvas.drawText("Przed produkcją konieczny jest pilotaż terenowy na hali (Zebra ZM600, Dual App, 6 tel.).", 52f, 625f, paint)
+        canvas.drawText("Wdrożony SHA d53c3c6 ma zielony workflow CI obejmujący testy, lint, APK debug i Pages.", 52f, 580f, paint)
+        canvas.drawText("Nie jest to certyfikat produkcyjny ani potwierdzenie działania na fizycznym sprzęcie.", 52f, 595f, paint)
+        canvas.drawText("Koszty i oceny na stronach 13–16 są estymacjami, nie ofertą ani niezależną wyceną.", 52f, 610f, paint)
+        canvas.drawText("Lokalny patch GATE wymaga uruchomienia testów po przywróceniu dostępu do zależności Gradle.", 52f, 625f, paint)
 
         paint.color = COLOR_BORDER
         paint.strokeWidth = 1f
@@ -1720,7 +1650,88 @@ object AuditReportPdfGenerator {
         canvas.drawText("Autor Audytu / Weryfikacja Kodu", 65f, 715f, paint)
         canvas.drawText("Kierownik Magazynu / Pilotaż Operacyjny", 335f, 715f, paint)
 
-        drawBadge(canvas, 55f, 738f, 255f, 18f, "STATUS: KOD GOTOWY — WYMAGANE TESTY NA HALI", COLOR_WARNING, Color.WHITE)
+        drawBadge(canvas, 55f, 738f, 350f, 18f, "STATUS: CI PASS DLA d53c3c6 • LOKALNY PATCH GATE NIEZWERYFIKOWANY", COLOR_WARNING, Color.WHITE)
+
+        doc.finishPage(page)
+    }
+
+    private fun renderPage18BaselineComparison(doc: PdfDocument, pageNum: Int) {
+        val page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNum).create())
+        val canvas = page.canvas
+        renderHeader(canvas)
+        renderFooter(canvas, pageNum)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        drawBadge(canvas, 40f, 62f, 360f, 18f, "UZUPEŁNIENIE AUDYTU: PORÓWNANIE BASELINE / OBECNA WERSJA", COLOR_ACCENT_LIGHT, COLOR_ACCENT)
+        paint.color = COLOR_PRIMARY
+        paint.textSize = 14f
+        paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        canvas.drawText("Co się zmieniło i co faktycznie zweryfikowano", 40f, 98f, paint)
+
+        drawCard(canvas, RectF(40f, 112f, 555f, 194f), COLOR_CARD_BG, COLOR_ACCENT)
+        paint.color = COLOR_PRIMARY
+        paint.textSize = 8.6f
+        paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        canvas.drawText("PUNKT ODNIESIENIA", 52f, 132f, paint)
+        paint.color = COLOR_TEXT_MAIN
+        paint.textSize = 7.8f
+        paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+        listOf(
+            "Baseline repozytorium: ed32174 (historia w checkout jest płytka/grafted).",
+            "Ostatni wdrożony i sprawdzony SHA: d53c3c6099c402720945d75d5799a7cb151d0217.",
+            "Od baseline do tego SHA: 5 commitów, 16 plików, +515 / -148 linii.",
+            "Porównanie nie obejmuje zmian roboczych, które nie zostały zatwierdzone w Git."
+        ).forEachIndexed { index, text -> canvas.drawText(text, 52f, 150f + index * 12f, paint) }
+
+        drawCard(canvas, RectF(40f, 207f, 555f, 424f), Color.WHITE, COLOR_BORDER)
+        paint.color = COLOR_PRIMARY
+        paint.textSize = 8.8f
+        paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        canvas.drawText("RÓŻNICE WZGLĘDEM BASELINE", 52f, 228f, paint)
+        val changes = listOf(
+            "• PWA: manifest, ikona, offline fallback i service worker; workflow publikuje stronę GitHub Pages.",
+            "• APK: workflow buduje i publikuje debug APK obok PWA; stabilny release signing nie jest skonfigurowany.",
+            "• Android: odświeżono paletę oraz nawigację; GATE dostał dostosowanie układu do małych ekranów.",
+            "• Firebase/CI: konfiguracja przeniesiona do kanonicznych zasobów; CI weryfikuje konfigurację i zgodność reguł.",
+            "• GATE (lokalna, nieopublikowana poprawka): walidacja powiązań wjazdu z istniejącymi, otwartymi rekordami.",
+            "  Zmiana GateStore i test regresji nie należą do SHA d53c3c6; nie były włączone do workflow."
+        )
+        paint.color = COLOR_TEXT_MAIN
+        paint.textSize = 7.8f
+        paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+        changes.forEachIndexed { index, text -> canvas.drawText(text, 52f, 252f + index * 22f, paint) }
+
+        drawCard(canvas, RectF(40f, 437f, 555f, 635f), Color.WHITE, COLOR_SUCCESS)
+        paint.color = COLOR_PRIMARY
+        paint.textSize = 8.8f
+        paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        canvas.drawText("DOWÓD CI DLA WERSJI WDROŻONEJ", 52f, 458f, paint)
+        paint.color = COLOR_TEXT_MAIN
+        paint.textSize = 7.8f
+        paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+        listOf(
+            "GitHub Actions run 50413705626 (18.12.2026): success dla SHA d53c3c6.",
+            "Build: testy jednostkowe, Android Lint i debug APK zakończone powodzeniem.",
+            "Firestore/Storage rules: job emulatora zakończony powodzeniem.",
+            "Pages: budowa PWA i deploy zakończone powodzeniem.",
+            "Release APK i weryfikacja jego certyfikatu: pominięte z powodu braku stabilnego klucza."
+        ).forEachIndexed { index, text -> canvas.drawText(text, 52f, 482f + index * 15f, paint) }
+
+        drawCard(canvas, RectF(40f, 648f, 555f, 775f), Color.rgb(255, 251, 235), COLOR_WARNING)
+        paint.color = COLOR_PRIMARY
+        paint.textSize = 8.8f
+        paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        canvas.drawText("WNIOSKI I OGRANICZENIA", 52f, 670f, paint)
+        paint.color = COLOR_TEXT_MAIN
+        paint.textSize = 7.6f
+        paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+        listOf(
+            "• Funkcje z d53c3c6 mają zielony CI; nie oznacza to testów terenowych ani certyfikacji produkcyjnej.",
+            "• Lokalna poprawka GATE nie została zbudowana ani przetestowana: zależność AGP 9.1.1",
+            "  nie mogła zostać pobrana w tym środowisku. Nie należy deklarować jej jako działającej.",
+            "• Brak testu drukarki Zebra / pełnej zmiany na urządzeniach oraz niezależnego pentestu/RODO.",
+            "• Wyceny na wcześniejszych stronach są orientacyjnymi scenariuszami; nie są ofertami rynkowymi."
+        ).forEachIndexed { index, text -> canvas.drawText(text, 52f, 692f + index * 14f, paint) }
 
         doc.finishPage(page)
     }
@@ -1728,87 +1739,26 @@ object AuditReportPdfGenerator {
     // =========================================================================
     // FALLBACK JVM DLA TESTÓW ROBOLECTRIC / ŚRODOWISK BEZ NATYWNEJ SKIA
     // =========================================================================
-    fun generateFallbackReportText(): String {
-        return """
-================================================================================
-      KAPIKLUSKA WMS & GLOBAL (GATE CFS) v1.4 - RZETELNY AUDYT TECHNICZNY
-      Realia Rynkowe Polska 12.2026 (AI-Assisted vs Software House) | 17 STRON
-================================================================================
+    fun generateFallbackReportText(): String = """
+        KAPIKLUSKA WMS & GLOBAL — AKTUALIZACJA AUDYTU (18 STRON)
 
-1. FAKTY Z KODU I REALNA WYCENA (12.2026 • WERSJA 1.4)
---------------------------------------------------------------------------------
-- Zweryfikowany rozmiar projektu (~59 400 LOC prod.: 54 515 LOC Kotlin / 76 plików + 4 889 LOC HTML/JS :8080; z testami 63 171 LOC / 83 pliki .kt):
-  1) KapiKluska Global (Gate CFS Export/Import): ekran startowy Pulpit (kafle menu + przewijane KPI),
-     podmoduły z kompaktowym <- MENU + BackHandler, dossier dostaw, alejki, waga, załadunki E-Bramy, rampy, zdjęcia.
-  2) Moduł Paczki (ukrywany przy scrollu nagłówek MainScreen, Room SyncQueue z KSP 2.3.6, PackageOfflineSnapshotMerger, FlowRow, strefy >=48dp) & Rejestr T1/MRN (KK-NST).
-  3) Technologie 12.2026: CameraX 720p/1080p + ujednolicony odstęp 1-5s, stabilny HUD bez migotania, Firebase AI Logic (gemini-helium -> gemini-3.5-flash-lite),
-     izolacja instancji Xiaomi Dual App (DeviceInstallationIdentity) + zapasowy Browser Google OAuth,
-     wybór modułu wyłącznie na LoginScreen, Server-Confirmed Firestore LIVE, 6-PCM AudioTrack + TTS PL (bez STT/RECORD_AUDIO),
-     Zebra ZM600 ZPL II (TCP 9100), CredentialVault + SecureVault AES-256-GCM oraz brak aktualizacji z GitHub.
-- Samoocena kodu (bez audytu 3P): 8.0 / 10 (braki w testach halowych i brak zewnętrznego pentestu).
-- Realny koszt odtworzenia w Polsce (12.2026):
-    * Model z pomocą AI (1 senior + AI): ok. 335 h x ~224 zł = ~75 000 zł netto (widełki 52–115 tys. zł).
-    * Tradycyjny Software House bez AI: ok. 1 250 h x śr. 200 zł = ~250 000 zł netto (widełki 160–240 zł/h).
-- Realistyczne TCO 3-letnie (6 stanowisk z utrzymaniem ~10–20%/rok i sprzętem):
-    * KapiKluska (AI + sprzęt + 3 lata serwisu/API): ~158 tys. zł (przy Software House: ~320 tys. zł).
-    * Comarch WMS (MŚP 6 stan. + kolektory + opieka): orientacyjnie ~175 tys. zł (widełki 130–220 tys. zł).
-    * Base.com (BaseLinker): Freemium 0 zł / Business 279 zł + 0,99 zł/zam. (~99–120 tys. zł / 3l., bez Gate CFS).
-    * InsERT Sello NX: 299 zł netto/rok + InsPunkty (0,5 pkt/zam.).
-    * Odoo Enterprise (Inventory + Barcode): ~24,90–61 USD/uż./mc (~95–160 tys. zł / 3l. z wdrożeniem partnera).
-    * Streamsoft Verto / Prestiż WMS: wdrożenia ERP+WMS zwykle 50–150+ tys. zł netto (~160–290 tys. zł / 3l.).
-    * Qguar WMS / Asseco Softlab WMS: ~100–500+ tys. zł wdrożenie (TCO 3 lata ~300–550+ tys. zł).
-    * Kolektory Zebra TC22 (~3 200–4 500 zł/szt.) + Zebra DNA Cloud MDM (~50–65 USD/3l.) oraz SAP EWM (Basic vs Advanced).
-    * Zwrot ROI: BRAK DANYCH (wymaga pomiaru czasu pracy/strat przed i po na fizycznym magazynie).
+        BASELINE REPOZYTORIUM: ed32174 (historia checkoutu jest płytka/grafted)
+        OSTATNI WDROŻONY I SPRAWDZONY SHA: d53c3c6099c402720945d75d5799a7cb151d0217
+        ZMIANY OD BASELINE: 5 commitów, 16 plików, +515 / -148 linii.
 
-2. OCENA ZADATKÓW I POTENCJAŁU ROZWOJOWEGO (ŚREDNIA: 8.2 / 10)
---------------------------------------------------------------------------------
-- Ekonomia skalowania na stanowiska (9.2/10) i Architektura Offline-First WAL + Room SyncQueue (9.0/10).
-- AI Vision Gemini 4 + Dual App ID (8.5/10) oraz Warstwa IoT/ZPL II TCP 9100 + HTTP :8080 (8.4/10).
-- Higiena Security / Play Policy (7.8/10) vs Gotowość Multi-Tenant SaaS & ERP API (5.8/10 - główny kamień milowy).
+        ZMIANY: PWA (manifest/offline/service worker), publikacja APK debug i GitHub Pages,
+        odświeżenie palety/nawigacji Android oraz responsywnego układu GATE, korekty konfiguracji Firebase/CI.
 
-3. ŹRÓDŁA DANYCH, CENNIKÓW I METODOLOGII
---------------------------------------------------------------------------------
-- Pomiar bezpośredni kodu: 54 515 LOC Kotlin (76 plików), 4 889 LOC HTML/JS, 92 testy JVM/UI + 9/9 reguł Firestore.
-- Cenniki publiczne: firebase.google.com/pricing, ai.google.dev/pricing, base.com (openlinker.io/easyitem.com), insert.com.pl (sello.pl), odoo.com/pricing, zebrasklep.pl/ers-online.co.uk.
-- Dokumentacja i widełki partnerów WMS PL: pomoc.comarch.pl/wms, streamsoft.pl, quantum-software.com, assecobs.pl, sap.com.
+        CI run 50413705626 (18.12.2026) dla d53c3c6: success.
+        Testy JVM, Android Lint, debug APK, reguły Firestore/Storage i publikacja Pages: PASS.
+        Release APK pominięty z powodu braku stabilnego klucza podpisującego.
 
-4. ARCHITEKTURA WIELOMODUŁOWA, DUAL APP & KAPIKLUSKA GLOBAL (GATE CFS)
---------------------------------------------------------------------------------
-- GateScreen + GateStore (SQLite WAL + Outbox) + GateCloudSyncRepository (8 kolekcji Firestore)
-  oraz równoległy fetch pod Mutex FK + Firebase Storage (<5 MB) i propagacja usunięć allowPrune.
-- Podwójna autoryzacja Google: CredentialManager + Browser Google OAuth (OAuthProvider) dla Dual App,
-  auto token-refresh przy PERMISSION_DENIED (30 s), Server-Confirmed LIVE (!isFromCache) i auto-reconnect.
+        LOKALNA ZMIANA GATE: walidacja powiązań wjazdu z istniejącymi/otwartymi rekordami
+        oraz test regresji są poza d53c3c6. Nie przeszły builda/testów CI; lokalny Gradle
+        nie pobrał Android Gradle Plugin 9.1.1. Nie należy deklarować ich jako działających.
 
-5. MODUŁ PACZKI (ROOM SYNCQUEUE), REJESTR T1/MRN, SKANER & GEMINI 4 AI
---------------------------------------------------------------------------------
-- CameraX 720p/1080p + Google ML Kit (typowe czasy SDK ~45 ms, pojedynczy/ciągły, odstęp 1-5s).
-- Firebase AI Logic: gemini-helium (ThinkingLevel.LOW, auto-retry HIGH przy błędach) z automatycznym fallbackiem na
-  gemini-3.5-flash-lite (ThinkingLevel.MINIMAL, 35s), App Check (.commit()), kompresja 1600 px / JPEG 0.82 (<7 MB),
-  brak klucza REST w .env (Firebase AI Logic działa online bez klucza + ML Kit offline)
-  oraz blokada niepewnych numerów AWB statusem WYMAGA POTWIERDZENIA.
-- Room SyncQueueDatabase + SyncQueueDao (KSP 2.3.6), AwbValidator (DHL/FedEx/DPD/GLS/InPost), wielopaczki 1/N,
-  Smart Paste oraz poczta IMAP SSL 993 / STARTTLS 143 / SMTPS 465 z obsługą literałów {bytes} i isImapSyncing.
+        OGRANICZENIA: brak testów fizycznej drukarki/pełnej zmiany magazynowej i pentestu 3P.
+        Wyceny na stronach 13–16 to estymacje orientacyjne, nie oferty rynkowe.
+    """.trimIndent()
 
-6. AKUSTYKA AUDIOTRACK PCM, TTS PL (BEZ STT), HTTP :8080 & ZEBRA ZPL II
---------------------------------------------------------------------------------
-- Synteza AudioTrack PCM 44.1 kHz (6 przebiegów: SUKCES, SYNC, COMPLETE, TAP, DUPLIKAT, ERROR)
-  ze zserializowanym slotem, pre-warmem IO, saturacją tanh, haptyką i polskim TTS.
-- Usunięto nasłuch mikrofonu operatora (STT / RECORD_AUDIO).
-- LocalWebServer (:8080) z /vendor/* oraz /audyt.pdf; Zebra ZM600 (ZPL II 203/300 DPI, TCP 9100, ~HS, 7 kodów).
-- Automatyczne czyszczenie cache >24h (pruneTempCacheFiles) z ochroną zdjęć Gate przed uploadem.
-
-7. RAPORT Z WDROŻEŃ, BEZPIECZEŃSTWO & STAN TESTÓW (92 + 9 LOKALNYCH)
---------------------------------------------------------------------------------
-- Wdrożono: propagację usunięć/odpięć Gate (allowPrune + ochrona Outbox), tłumienie wyczyszczonej kolejki
-  Paczek (clearCutoffTimestamp) + mutex in-flight, oddzielną flagę isImapSyncing, literały IMAP {bytes} + STARTTLS,
-  uczciwą diagnostykę kluczy API AI, odświeżanie authDiagnostic w dialogach sieci oraz poprawki dostępności 48dp.
-- CredentialVault + SecureVault (Android Keystore AES-256-GCM) + wykluczenie z kopii zapasowej.
-- Zgodność Play Policy: usunięto aktualizacje z GitHuba oraz REQUEST_INSTALL_PACKAGES i RECORD_AUDIO.
-- Zweryfikowano lokalnie: 92 testy jednostkowe/Robolectric UI + 9/9 testów emulatora Firestore.
-- Luki wymagające weryfikacji: brak testów na fizycznej Zebra ZM600, brak testów pełnej 8h zmiany na 6 tel.,
-  brak zewnętrznego pentestu/audytu RODO 3P oraz brak bezpośredniego API do ERP (tylko CSV/SMTPS).
-- STATUS: KOD v1.4 GOTOWY — WYMAGANE TESTY PILOTAŻOWE NA HALI.
-================================================================================
-""".trimIndent()
-    }
 }

@@ -1962,7 +1962,7 @@ fun SummaryTab(viewModel: AppViewModel) {
         }
 
         item(key = "summary_master_audit") {
-            // Card: MASTER AUDYT TECHNICZNY & WYCENA RYNKOWA (PDF - 17 STRON)
+            // Card: AUDYT BASELINE VS CURRENT (PDF - 18 STRON)
             val isMasterAuditBusy = isGeneratingAuditPdf || isSendingReportEmail
             Box(
                 modifier = Modifier
@@ -1992,7 +1992,7 @@ fun SummaryTab(viewModel: AppViewModel) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (isGeneratingAuditPdf || isSendingReportEmail) {
                         ProcessingHUDIndicator(
-                            text = if (isGeneratingAuditPdf) "GENEROWANIE MASTER PDF (17 STRON)..." else "WYSYŁANIE RAPORTU E-MAIL...",
+                            text = if (isGeneratingAuditPdf) "GENEROWANIE AUDYTU PDF (18 STRON)..." else "WYSYŁANIE RAPORTU E-MAIL...",
                             detail = "Kompresja graficzna Canvas i szyfrowanie SMTPS",
                             accentColor = ChromePlatinum
                         )
@@ -2010,7 +2010,7 @@ fun SummaryTab(viewModel: AppViewModel) {
                         ) {
                             Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = ChromePlatinum, modifier = Modifier.size(20.dp))
                             Text(
-                                "MASTER AUDYT & WYCENA (17 STRON)",
+                                "AUDYT: BASELINE vs OBECNA WERSJA (18 STRON)",
                                 color = TextPrimary,
                                 fontFamily = SpaceGroteskFontFamily,
                                 fontSize = 12.5.sp,

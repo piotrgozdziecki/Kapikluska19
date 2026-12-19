@@ -785,7 +785,7 @@ fun WebAdminTab(viewModel: AppViewModel) {
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("MASTER AUDYT & WYCENA (17 STRON PDF)", fontSize = 10.sp, color = ChromePlatinum, fontWeight = FontWeight.Bold)
+                                Text("AUDYT: BASELINE vs OBECNA WERSJA (18 STRON PDF)", fontSize = 10.sp, color = ChromePlatinum, fontWeight = FontWeight.Bold)
                                 Box(
                                     modifier = Modifier
                                         .background(SurfaceVariantDark, RoundedCornerShape(4.dp))
@@ -796,7 +796,7 @@ fun WebAdminTab(viewModel: AppViewModel) {
                                 }
                             }
                             Text(
-                                "Rzetelny audyt v1.4 (~59 400 LOC prod., kod AI-assisted): schematy topologii, porównanie 8 systemów z weryfikowalnymi źródłami, ocena zadatków (8.2/10), skaner 720p/1080p, sync allowPrune, IMAP STARTTLS i raport wdrożeń; 92+9 testów lokalnych (wymagane testy na hali).",
+                                "Audyt porównuje baseline ed32174 z wdrożonym SHA d53c3c6. CI run 50413705626 przeszedł testy JVM, Android Lint, debug APK, reguły Firestore/Storage i publikację Pages. Lokalny patch GATE pozostaje niezweryfikowany; brak testów sprzętowych i niezależnego pentestu.",
                                 fontSize = 10.5.sp,
                                 color = TextSecondary,
                                 lineHeight = 14.5.sp

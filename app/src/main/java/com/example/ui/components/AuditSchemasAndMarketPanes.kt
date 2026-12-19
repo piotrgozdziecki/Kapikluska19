@@ -119,7 +119,7 @@ internal fun AuditSchemasPane() {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 SchemaLegendRow("1. WARSTWA UI", "LoginScreen (wybór modułu) -> GateScreen (Pulpit + <- MENU) | Paczki (MainScreen) | T1/MRN", MonochromeTier1)
                 SchemaLegendRow("2. BUFOR OFFLINE", "GateStore (SQLite WAL + gate_outbox) | Room SyncQueue + PackageOfflineSnapshotMerger", MonochromeTier2)
-                SchemaLegendRow("3. CHMURA & AI", "Firestore LIVE (8 kol. Gate + Paczki + T1), Storage <5MB, Browser OAuth, Gemini 4 -> 3.5 Lite", MonochromeTier3)
+                SchemaLegendRow("3. CHMURA & AI", "Firestore LIVE (8 kol. Gate + Paczki + T1), Storage <5MB, Browser OAuth, Firebase AI Logic", MonochromeTier3)
                 SchemaLegendRow("4. HALA & IO", "CameraX 720p/1080p + ML Kit, Zebra ZPL II (TCP 9100), HTTP :8080 (/vendor/*), Audio 6-PCM", MonochromeTier2)
             }
         }
@@ -219,10 +219,10 @@ internal fun AuditMarketAndSourcesPane() {
             CommercialComparator(
                 name = "KapiKluska WMS & Global v1.4",
                 tier = "WŁASNE OPROGRAMOWANIE",
-                pricingSummary = "0 zł licencji/stan. • ~75 tys. zł kod AI (~335h) • TCO 3 lata (6 stan.): ~158 tys. zł",
-                pros = "Gate CFS (alejki, waga, plomby, C.I.R.), Paczki + T1/MRN, offline SQLite WAL + Room, ZPL II TCP 9100, HTTP :8080, Gemini 4 OCR.",
+                pricingSummary = "0 zł licencji/stan. • orientacyjna estymacja wdrożenia i TCO (bez oferty dostawcy)",
+                pros = "Gate CFS (alejki, waga, plomby, C.I.R.), Paczki + T1/MRN, offline SQLite WAL + Room, ZPL II TCP 9100, HTTP :8080, Firebase AI Logic OCR.",
                 cons = "Wyłącznie Android, brak dwukierunkowego API ERP (tylko CSV/SMTPS), brak jeszcze testów halowych 8h i zewnętrznego pentestu 3P.",
-                source = "Źródło: Inspekcja kodu repozytorium (54 515 LOC Kotlin / 76 plików) + cenniki firebase.google.com/pricing, ai.google.dev/pricing.",
+                source = "Źródło: porównanie repozytorium ed32174 → d53c3c6; CI run 50413705626. Ceny poza kodem są estymacjami.",
                 accent = ChromePlatinum
             ),
             CommercialComparator(
@@ -293,7 +293,7 @@ internal fun AuditMarketAndSourcesPane() {
 
     val sources = remember {
         listOf(
-            AuditSourceEntry("Kod KapiKluska", "Bezpośredni pomiar plików: 54 515 LOC Kotlin (76 plików), 4 889 LOC HTML/JS, ~3 767 LOC testów (92 JVM + 9 reguł).", "Fakt twardy"),
+            AuditSourceEntry("Kod KapiKluska", "Baseline ed32174 → wdrożony d53c3c6; 5 commitów, 16 plików; CI run 50413705626: success.", "Fakt repo/CI"),
             AuditSourceEntry("Google Cloud / AI", "firebase.google.com/pricing (Firestore Free: 50k odczytów/20k zapisów/dzień; Blaze pay-as-you-go) & ai.google.dev/pricing.", "Cennik publiczny"),
             AuditSourceEntry("SaaS / E-Commerce", "base.com / openlinker.io / easyitem.com (Base.com 279 zł + 0,99 zł/zam.), insert.com.pl / sello.pl (Sello NX 299 zł/rok), odoo.com/pricing.", "Cennik publiczny"),
             AuditSourceEntry("WMS Polska (MŚP/Ent.)", "pomoc.comarch.pl/wms, streamsoft.pl, quantum-software.com, assecobs.pl, sap.com — brak cenników detalicznych; podano widełki partnerów.", "Estymacja partnerów"),
@@ -470,7 +470,7 @@ internal fun AuditPotentialAndCostPane() {
                 accent = MonochromeTier2
             ),
             PotentialDimension(
-                title = "AI Vision (Gemini 4) & Izolacja Dual App",
+                title = "AI Vision (Firebase AI Logic) & Izolacja Dual App",
                 score = 0.85f,
                 badge = "8.5 / 10",
                 summary = "Pipeline gemini-helium -> 3.5-flash-lite + Schema JSON + 720p/1080p CameraX oraz unikalne ID klonów Xiaomi Dual App dają unikalną elastyczność operacyjną.",

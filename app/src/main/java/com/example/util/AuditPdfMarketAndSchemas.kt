@@ -82,7 +82,7 @@ internal object AuditPdfMarketAndSchemas {
         val boxH = 32f
         val gap = 12f
         val nodes = listOf(
-            Triple("1. CAMERA / AI", "720p/1080p + Gemini 4", COLOR_ACCENT),
+            Triple("1. CAMERA / AI", "CameraX + Firebase AI Logic", COLOR_ACCENT),
             Triple("2. WALIDATOR", "AwbValidator + 1/N", COLOR_SUCCESS),
             Triple("3. OUTBOX WAL", "SQLite / Room RPO=0s", COLOR_WARNING),
             Triple("4. SYNC & ZEBRA", "Firestore LIVE + TCP 9100", COLOR_PURPLE)
@@ -246,8 +246,8 @@ internal object AuditPdfMarketAndSchemas {
         paint.textSize = 7.7f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         val mLines = listOf(
-            "• Fakty twarde z repozytorium: liczba linii kodu (54 515 LOC Kotlin / 76 plików + 4 889 LOC admin_panel.html),",
-            "  wynik testów (92 testy JVM/Robolectric + 9 reguł Firestore) oraz obecność klas i reguł zweryfikowano bezpośrednio.",
+            "• Fakty z porównania repozytorium: baseline ed32174 → wdrożony SHA d53c3c6; 5 commitów i 16 zmienionych plików.",
+            "  CI run 50413705626 dla d53c3c6 zakończył testy JVM, Android Lint, reguły Firestore/Storage i Pages sukcesem.",
             "• Cenniki publiczne dostawców: użyto oficjalnie publikowanych stawek SaaS/Cloud (Base.com, Sello NX, Odoo,",
             "  Firebase Blaze, Gemini API, katalogów dystrybucji Zebra TC22 / DNA Cloud).",
             "• Wyceny ofertowe WMS: Comarch, Streamsoft, Qguar, Asseco i SAP nie publikują cenników detalicznych — podane kwoty",
@@ -271,7 +271,7 @@ internal object AuditPdfMarketAndSchemas {
         canvas.drawText("KONKRETNE ŹRÓDŁO / PUBLIKACJA", 285f, tableY + 13f, paint)
 
         val srcRows = listOf(
-            Triple("KapiKluska WMS v1.4", "FAKT Z KODU", "Pomiar wc -l + gradle testDebugUnitTest (92 OK) + firestore.test.js (9/9)"),
+            Triple("KapiKluska WMS", "FAKT Z REPO/CI", "d53c3c6 • CI run 50413705626 • wynik success"),
             Triple("Firebase Blaze & Firestore", "CENNIK PUBL.", "firebase.google.com/pricing (Free: 50k reads, 20k writes, 1 GiB/dzień)"),
             Triple("Google Gemini API", "CENNIK PUBL.", "ai.google.dev/pricing (płatność per 1M tokenów, bez trenowania w Paid Tier)"),
             Triple("Base.com (BaseLinker)", "CENNIK PUBL.", "base.com / openlinker.io / easyitem.com (279 zł + 0,99 zł/zam. Business)"),
@@ -353,7 +353,7 @@ internal object AuditPdfMarketAndSchemas {
         val dims = listOf(
             Triple("1. Ekonomia skalowania na stanowiska (0 zł/seat)", 9.2f, COLOR_SUCCESS),
             Triple("2. Architektura Offline-First (WAL + Room SyncQueue)", 9.0f, COLOR_SUCCESS),
-            Triple("3. Innowacje AI Vision (Gemini 4) & Dual App ID", 8.5f, COLOR_ACCENT),
+            Triple("3. AI Vision & Dual App ID (samoocena)", 8.5f, COLOR_ACCENT),
             Triple("4. Warstwa IoT, ZPL II TCP 9100 & HTTP :8080", 8.4f, COLOR_ACCENT),
             Triple("5. Higiena Security / Play (Keystore + Zero-Trust)", 7.8f, COLOR_PURPLE),
             Triple("6. Gotowość Multi-Tenant SaaS & Dwukierunkowe ERP", 5.8f, COLOR_WARNING)

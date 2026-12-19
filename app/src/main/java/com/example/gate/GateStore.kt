@@ -3389,6 +3389,25 @@ class GateStore(context: Context) : SQLiteOpenHelper(context.applicationContext,
                     return GateResult.Error("Pojazd $plate jest już zameldowany na terenie ($alreadyActive). Najpierw zarejestruj jego wyjazd.")
                 }
 
+                if (resolvedDeliveryId != null) {
+                    val deliveryIsOpen = db.rawQuery(
+                        "SELECT 1 FROM gate_deliveries WHERE id=? AND closed_at IS NULL",
+                        arrayOf(resolvedDeliveryId)
+                    ).use { it.moveToFirst() }
+                    if (!deliveryIsOpen) {
+                        return GateResult.Error("Nie znaleziono otwartej dostawy do powiązania z transportem.")
+                    }
+                }
+                if (resolvedDispatchId != null) {
+                    val dispatchIsOpen = db.rawQuery(
+                        "SELECT 1 FROM gate_dispatches WHERE id=? AND completed_at IS NULL",
+                        arrayOf(resolvedDispatchId)
+                    ).use { it.moveToFirst() }
+                    if (!dispatchIsOpen) {
+                        return GateResult.Error("Nie znaleziono otwartego wydania do powiązania z transportem.")
+                    }
+                }
+
                 // Auto-resolve open Dispatch by normalized plate or exact reference
                 if (resolvedDispatchId == null) {
                     resolvedDispatchId = db.rawQuery(
@@ -3759,6 +3778,21 @@ class GateStore(context: Context) : SQLiteOpenHelper(context.applicationContext,
             }
             val cleanDelId = deliveryId?.takeIf { it.isNotBlank() }
             val cleanDispId = dispatchId?.takeIf { it.isNotBlank() }
+
+            if (cleanDelId != null) {
+                val deliveryExists = db.rawQuery(
+                    "SELECT 1 FROM gate_deliveries WHERE id=?",
+                    arrayOf(cleanDelId)
+                ).use { it.moveToFirst() }
+                if (!deliveryExists) return GateResult.Error("Nie znaleziono dostawy do powiązania z transportem.")
+            }
+            if (cleanDispId != null) {
+                val dispatchExists = db.rawQuery(
+                    "SELECT 1 FROM gate_dispatches WHERE id=?",
+                    arrayOf(cleanDispId)
+                ).use { it.moveToFirst() }
+                if (!dispatchExists) return GateResult.Error("Nie znaleziono wydania do powiązania z transportem.")
+            }
 
             var newStatus = visit.status
             var newNotes = visit.notes

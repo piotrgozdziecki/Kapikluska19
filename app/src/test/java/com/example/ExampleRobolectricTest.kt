@@ -33,6 +33,10 @@ class ExampleRobolectricTest {
     val pdfFile = com.example.util.AuditReportPdfGenerator.generateAuditReportPdf(context)
     org.junit.Assert.assertTrue(pdfFile.exists())
     org.junit.Assert.assertTrue("PDF file size should be > 1024 bytes", pdfFile.length() > 1024)
+    val signature = pdfFile.inputStream().use { input ->
+      ByteArray(4).also { input.read(it) }.decodeToString()
+    }
+    org.junit.Assert.assertEquals("%PDF", signature)
   }
 
   @Test
@@ -43,8 +47,8 @@ class ExampleRobolectricTest {
     org.junit.Assert.assertTrue(html.contains("status === 'ONLINE'"))
     org.junit.Assert.assertTrue(html.contains("/api/bulk_update"))
     org.junit.Assert.assertTrue(html.contains("escapeHtml("))
-    org.junit.Assert.assertTrue(html.contains("15 stron"))
-    org.junit.Assert.assertFalse(html.contains("12 stron"))
+    org.junit.Assert.assertTrue(html.contains("18 stron"))
+    org.junit.Assert.assertFalse(html.contains("15 stron"))
 
     listOf(
       "vendor/tailwindcss.js",
@@ -144,14 +148,17 @@ class ExampleRobolectricTest {
       org.junit.Assert.assertTrue(vendorConn.contentType.contains("application/javascript"))
       vendorConn.disconnect()
 
-      // 6. Test /audyt.pdf endpoint with Bearer token serves dynamic Full Suite audit content
+      // 6. Test /audyt.pdf endpoint downloads a valid PDF audit
       val auditConn = java.net.URL("http://127.0.0.1:$testPort/audyt.pdf").openConnection() as java.net.HttpURLConnection
       auditConn.connectTimeout = 4000
       auditConn.readTimeout = 4000
       auditConn.setRequestProperty("Authorization", "Bearer ${server.sessionToken}")
       org.junit.Assert.assertEquals(200, auditConn.responseCode)
+      org.junit.Assert.assertTrue(auditConn.contentType.startsWith("application/pdf"))
+      org.junit.Assert.assertTrue(auditConn.getHeaderField("Content-Disposition").contains("attachment"))
       val auditBytes = auditConn.inputStream.use { it.readBytes() }
       org.junit.Assert.assertTrue("Audit response must be non-empty", auditBytes.size > 500)
+      org.junit.Assert.assertEquals("%PDF", auditBytes.copyOfRange(0, 4).decodeToString())
       auditConn.disconnect()
     } finally {
       server.stop()

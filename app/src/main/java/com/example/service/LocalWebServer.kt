@@ -477,14 +477,25 @@ class LocalWebServer(
                         sendResponse(output, "application/json; charset=utf-8", status.toByteArray(StandardCharsets.UTF_8), allowedOrigin = allowedOrigin)
                     }
                     "/audyt.pdf", "/api/audyt.pdf", "/audit.pdf" -> {
-                        val pdfBytes = getAuditPdfBytes()
-                        sendResponse(
-                            output,
-                            "application/pdf",
-                            pdfBytes,
-                            extraHeaders = "Content-Disposition: inline; filename=\"Audyt_Techniczny_KapiKluska_WMS.pdf\"\r\n",
-                            allowedOrigin = allowedOrigin
-                        )
+                        try {
+                            val pdfBytes = getAuditPdfBytes()
+                            sendResponse(
+                                output,
+                                "application/pdf",
+                                pdfBytes,
+                                extraHeaders = "Content-Disposition: attachment; filename=\"Audyt_Techniczny_KapiKluska_WMS.pdf\"\r\n",
+                                allowedOrigin = allowedOrigin
+                            )
+                        } catch (e: Exception) {
+                            Log.e(tag, "Failed to generate audit PDF", e)
+                            sendResponse(
+                                output,
+                                "application/json; charset=utf-8",
+                                """{"ok":false,"message":"Nie udało się wygenerować prawidłowego PDF audytu."}""".toByteArray(StandardCharsets.UTF_8),
+                                statusCode = "500 Internal Server Error",
+                                allowedOrigin = allowedOrigin
+                            )
+                        }
                     }
                     else -> {
                         if (path.startsWith("/vendor/")) {
@@ -600,16 +611,13 @@ class LocalWebServer(
     }
 
     private fun getAuditPdfBytes(): ByteArray {
-        return try {
-            val file = com.example.util.AuditReportPdfGenerator.generateAuditReportPdf(context)
-            if (file.exists() && file.length() > 500) {
-                file.readBytes()
-            } else {
-                com.example.util.AuditReportPdfGenerator.generateFallbackReportText().toByteArray(StandardCharsets.UTF_8)
-            }
-        } catch (_: Exception) {
-            com.example.util.AuditReportPdfGenerator.generateFallbackReportText().toByteArray(StandardCharsets.UTF_8)
+        val file = com.example.util.AuditReportPdfGenerator.generateAuditReportPdf(context)
+        check(file.exists() && file.length() > 500) { "Audit PDF was not written." }
+        val bytes = file.readBytes()
+        check(bytes.size >= 4 && bytes.copyOfRange(0, 4).decodeToString() == "%PDF") {
+            "Audit generator returned an invalid PDF."
         }
+        return bytes
     }
 
     private fun getHtmlContent(): String {

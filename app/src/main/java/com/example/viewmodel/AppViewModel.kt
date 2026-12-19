@@ -4346,10 +4346,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             isGeneratingAuditPdf.value = true
             isReportProcessing.value = true
+            var generatedPdf: File? = null
             try {
                 val pdfFile = kotlinx.coroutines.withContext(Dispatchers.IO) {
                     com.example.util.AuditReportPdfGenerator.generateAuditReportPdf(context)
                 }
+                generatedPdf = pdfFile
                 val uri = androidx.core.content.FileProvider.getUriForFile(
                     context,
                     "${context.packageName}.fileprovider",
@@ -4367,22 +4369,26 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 addAuditLog("AUDIT_PDF", "Wygenerowano raport audytu technicznego PDF")
                 speak("Wygenerowano raport audytu technicznego PDF")
             } catch (e: Exception) {
-                try {
-                    val pdfFile = File(context.cacheDir, "Audyt_Techniczny_KapiKluska_WMS.pdf")
-                    val uri = androidx.core.content.FileProvider.getUriForFile(
-                        context,
-                        "${context.packageName}.fileprovider",
-                        pdfFile
-                    )
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = "application/pdf"
-                        putExtra(Intent.EXTRA_STREAM, uri)
-                        putExtra(Intent.EXTRA_SUBJECT, "Audyt Techniczny & Wycena - KapiKluska WMS")
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                val pdfFile = generatedPdf
+                if (pdfFile != null && pdfFile.exists() && pdfFile.length() > 500) {
+                    try {
+                        val uri = androidx.core.content.FileProvider.getUriForFile(
+                            context,
+                            "${context.packageName}.fileprovider",
+                            pdfFile
+                        )
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "application/pdf"
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            putExtra(Intent.EXTRA_SUBJECT, "Audyt Techniczny & Wycena - KapiKluska WMS")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        context.startActivity(Intent.createChooser(shareIntent, "Pobierz lub zapisz Audyt PDF"))
+                    } catch (shareError: Exception) {
+                        Toast.makeText(context, "Nie udało się otworzyć ani udostępnić PDF: ${shareError.message}", Toast.LENGTH_LONG).show()
                     }
-                    context.startActivity(Intent.createChooser(shareIntent, "Pobierz lub zapisz Audyt PDF"))
-                } catch (ex: Exception) {
+                } else {
                     Toast.makeText(context, "Błąd generowania PDF: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             } finally {
@@ -4416,10 +4422,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     type = "application/pdf"
                     putExtra(Intent.EXTRA_EMAIL, arrayOf(targetEmail))
                     putExtra(Intent.EXTRA_STREAM, uri)
-                    putExtra(Intent.EXTRA_SUBJECT, "KapiKluska WMS & Global v1.4 - Rzetelny Audyt Techniczny & Wycena 12.2026")
+                    putExtra(Intent.EXTRA_SUBJECT, "KapiKluska WMS - porównanie baseline i aktualny audyt")
                     putExtra(
                         Intent.EXTRA_TEXT,
-                        "Szanowni Państwo,\n\nW załączeniu przesyłam zaktualizowany do wersji v1.4 faktograficzny audyt techniczny i raport wdrożeń platformy KapiKluska WMS & Global (Audyt_Techniczny_KapiKluska_WMS.pdf - 17 stron).\n\nNajważniejsze fakty z kodu (~59 400 LOC prod.: 54 515 LOC Kotlin / 76 plików + Control Tower :8080):\n1. Zakres działający w kodzie: Gate CFS (ekran startowy Pulpit + podmoduły <- MENU, alejki, waga, E-Brama, rampy), Moduł Paczki (zwijany nagłówek MainScreen, Room SyncQueue, AwbValidator, FlowRow, dotyk >=48dp) oraz Rejestr T1/MRN (KK-NST).\n2. Wdrożone utwardzenia 12.2026: Firebase AI Logic (gemini-helium + fallback 3.5-flash-lite + tabela OCR HAWB/Paczki/Masa + ML Kit offline), izolacja Xiaomi Dual App + Browser Google OAuth, Server-Confirmed Firestore LIVE z propagacją usunięć allowPrune, tłumienie wyczyszczonej kolejki Paczek (clearCutoffTimestamp), odseparowane isImapSyncing + IMAP STARTTLS/literały {bytes}, Zebra ZPL II (TCP 9100) i AES-256-GCM.\n3. Uczciwa wycena odtworzeniowa w Polsce (12.2026):\n   - Praca z udziałem AI (1 senior + AI, ~335 h x 200-250 zł/h): ~75 000 zł netto (widełki 52-115 tys. zł).\n   - Tradycyjny Software House bez AI (~1 250 h x śr. 200 zł/h): ~250 000 zł netto.\n   - Realistyczne TCO 3 lata (6 stanowisk z utrzymaniem i sprzętem): ~158 tys. zł (vs szacunek Comarch MŚP ~130-220 tys. zł); ROI nieokreślone bez pomiaru przed/po na hali.\n4. Luki i ryzyka: 92 testy Robolectric/JVM (w tym UI 360x640 i 360x780, allowPrune, IMAP, OCR) + 9/9 testów emulatora Firestore wykonano lokalnie, ale aplikacja wymaga testów terenowych (fizyczna drukarka Zebra ZM600, zmiana 6 telefonów), nie ma API do ERP i nie przeszła zewnętrznego pentestu.\n\nPozdrawiamy,\nKapiKluska WMS Engineering Team"
+                        "Szanowni Państwo,\n\nW załączeniu audyt porównujący baseline repozytorium ed32174 z ostatnim wdrożonym SHA d53c3c6 (5 commitów, 16 plików, +515/-148 linii).\n\nGitHub Actions run 50413705626 dla d53c3c6 zakończył się sukcesem: testy JVM, Android Lint, debug APK, reguły Firestore/Storage oraz publikacja Pages. Release APK pominięto z powodu braku stabilnego klucza podpisującego.\n\nUwaga: lokalna poprawka walidacji powiązań GATE nie należy do d53c3c6 i nie została jeszcze przetestowana. Raport opisuje także ograniczenia testów sprzętowych i brak niezależnego audytu bezpieczeństwa.\n\nPozdrawiamy,\nKapiKluska WMS Engineering Team"
                     )
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
