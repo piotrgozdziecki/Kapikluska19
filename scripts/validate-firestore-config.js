@@ -38,6 +38,10 @@ assert.match(androidManifest, /android:name="com\.example\.MainActivity"/,
   "Launcher must remain the existing com.example.MainActivity");
 assert.match(androidWorkflow, /ORIGINAL_DEBUG_SHA1="fb687a1e986e3d8e4fc7084c09e14e923998e433"/,
   "Debug APK distribution must preserve the previous registered update certificate");
+assert.match(androidWorkflow, /ORIGINAL_UPDATE_SHA1="fb687a1e986e3d8e4fc7084c09e14e923998e433"/,
+  "Release APK distribution must require the original update certificate");
+assert.match(androidWorkflow, /\[\[ "\$ACTUAL_SHA1" == "\$ORIGINAL_UPDATE_SHA1" \]\]/,
+  "A Firebase-registered but different signing certificate must not be distributed as an update");
 const releaseSigningStart = androidWorkflow.indexOf("- name: Prepare compatible APK signing key");
 const releaseSigningEnd = androidWorkflow.indexOf("- name: Build signed release APK", releaseSigningStart);
 assert.ok(releaseSigningStart >= 0 && releaseSigningEnd > releaseSigningStart,

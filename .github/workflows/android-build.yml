@@ -280,7 +280,8 @@ jobs:
           echo "actual_sha1=$ACTUAL_SHA1" >> "$GITHUB_OUTPUT"
           echo "actual_sha256=$ACTUAL_SHA256" >> "$GITHUB_OUTPUT"
           echo "expected_sha1=$EXPECTED_SHA1S" >> "$GITHUB_OUTPUT"
-          if [[ ",$EXPECTED_SHA1S," == *",$ACTUAL_SHA1,"* ]]; then
+          ORIGINAL_UPDATE_SHA1="fb687a1e986e3d8e4fc7084c09e14e923998e433"
+          if [[ ",$EXPECTED_SHA1S," == *",$ACTUAL_SHA1,"* ]] && [[ "$ACTUAL_SHA1" == "$ORIGINAL_UPDATE_SHA1" ]]; then
             echo "oauth_match=true" >> "$GITHUB_OUTPUT"
             echo "Release signer matches Firebase Android OAuth certificate ($ACTUAL_SHA1)."
             {
@@ -292,14 +293,15 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "oauth_match=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Release APK not published: signer SHA-1 $ACTUAL_SHA1 does not match Firebase OAuth SHA-1(s) $EXPECTED_SHA1S."
+            echo "::warning::Release APK not published: signer must match original update SHA-1 $ORIGINAL_UPDATE_SHA1 and a registered Firebase OAuth certificate; got $ACTUAL_SHA1."
             {
               echo "### APK publication blocked"
-              echo "The release APK was built but not published because its signing certificate does not match any Android OAuth certificate registered in `app/google-services.json`."
+              echo "The release APK was built but not published because its signing certificate must match both the original update SHA-1 and a registered Android OAuth certificate."
               echo "Actual SHA-1: `$ACTUAL_SHA1`"
               echo "Actual SHA-256: `$ACTUAL_SHA256`"
+              echo "Original update SHA-1: `$ORIGINAL_UPDATE_SHA1`"
               echo "Expected SHA-1(s): `$EXPECTED_SHA1S`"
-              echo "Register the correct SHA-1 in Firebase/Google Cloud or provide the matching signing keystore."
+              echo "Provide the original signing keystore; registering a different certificate does not make an APK compatible with installed copies."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Upload verified compatible APK
