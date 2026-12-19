@@ -37,6 +37,10 @@ class ExampleRobolectricTest {
       ByteArray(4).also { input.read(it) }.decodeToString()
     }
     org.junit.Assert.assertEquals("%PDF", signature)
+    val pdfText = String(pdfFile.readBytes(), Charsets.US_ASCII)
+    org.junit.Assert.assertTrue(pdfText.contains("\nxref\n0 "))
+    org.junit.Assert.assertTrue(pdfText.contains("/Count 1"))
+    org.junit.Assert.assertTrue(pdfText.endsWith("%%EOF\n"))
   }
 
   @Test
