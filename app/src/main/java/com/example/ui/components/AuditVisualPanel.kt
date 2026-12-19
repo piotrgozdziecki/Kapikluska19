@@ -128,7 +128,7 @@ fun AuditVisualSection(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Wdrożony SHA d53c3c6 • CI run 50413705626 • patch GATE lokalny: niezweryfikowany",
+                    text = "Wdrożony SHA cdbdf3d • CI run 50418520442 • testy GATE: PASS",
                     color = TextSecondary,
                     fontSize = 9.2.sp
                 )
@@ -140,10 +140,10 @@ fun AuditVisualSection(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            AuditStatTile("ZMIANY", "5 commitów", ChromePlatinum, Modifier.weight(1.15f))
-            AuditStatTile("ZAKRES", "16 plików", ChromeSilver, Modifier.weight(1.2f))
-            AuditStatTile("CI d53c3c6", "PASS", TextPrimary, Modifier.weight(1.15f))
-            AuditStatTile("GATE PATCH", "PENDING", MicroStatusWarning, Modifier.weight(1.0f))
+            AuditStatTile("ZMIANY", "7 commitów", ChromePlatinum, Modifier.weight(1.15f))
+            AuditStatTile("ZAKRES", "28 plików", ChromeSilver, Modifier.weight(1.2f))
+            AuditStatTile("CI cdbdf3d", "PASS", TextPrimary, Modifier.weight(1.15f))
+            AuditStatTile("GATE TESTY", "PASS (CI)", TextPrimary, Modifier.weight(1.0f))
         }
 
         // Interactive Sub-Tab Switcher (2 clean rows so text never clips on 360dp phones)
@@ -401,9 +401,9 @@ private fun AuditChartsPane() {
             )
             val verificationBars = remember {
                 listOf(
-                    AuditChartBar("CI dla wdrożonego SHA d53c3c6", "Run 50413705626: testy JVM, Android Lint i debug APK zakończone powodzeniem", 100f, "PASS (CI)", MonochromeTier1),
+                    AuditChartBar("CI dla wdrożonego SHA cdbdf3d", "Run 50418520442: testy JVM, Android Lint i debug APK zakończone powodzeniem", 100f, "PASS (CI)", MonochromeTier1),
                     AuditChartBar("Reguły Firestore + GitHub Pages", "Emulator reguł i deploy Pages zakończyły się powodzeniem w tym samym workflow", 100f, "PASS (CI)", MonochromeTier2),
-                    AuditChartBar("Lokalny patch GATE", "Nie należy do d53c3c6; build/test zablokowany przy pobieraniu AGP 9.1.1", 0f, "NIEZWERYFIKOWANY", MicroStatusWarning),
+                    AuditChartBar("Walidacja GATE", "Zmiana GateStore i testy regresji przeszły w CI; wymagany test pełnego obiegu na hali", 100f, "PASS (CI)", MonochromeTier2),
                     AuditChartBar("Testy sprzętowe", "Brak testów na fizycznej Zebra i pełnej zmianie magazynowej", 0f, "BRAK", MicroStatusWarning),
                     AuditChartBar("Pentest 3P / Audyt RODO", "Brak zewnętrznej certyfikacji bezpieczeństwa", 4f, "BRAK 3P", MicroStatusError)
                 )

@@ -796,7 +796,7 @@ fun WebAdminTab(viewModel: AppViewModel) {
                                 }
                             }
                             Text(
-                                "Audyt porównuje baseline ed32174 z wdrożonym SHA d53c3c6. CI run 50413705626 przeszedł testy JVM, Android Lint, debug APK, reguły Firestore/Storage i publikację Pages. Lokalny patch GATE pozostaje niezweryfikowany; brak testów sprzętowych i niezależnego pentestu.",
+                                "Audyt porównuje baseline ed32174 z wdrożonym SHA cdbdf3d (7 commitów, 28 plików). CI run 50418520442 przeszedł testy JVM, Android Lint, debug APK, reguły Firestore/Storage i publikację Pages. Testy regresji GATE przeszły; debug APK jest testowy z powodu niezgodnego SHA Google OAuth. Nadal brak testów sprzętowych i niezależnego pentestu.",
                                 fontSize = 10.5.sp,
                                 color = TextSecondary,
                                 lineHeight = 14.5.sp
