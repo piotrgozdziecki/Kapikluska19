@@ -53,7 +53,7 @@ import androidx.credentials.exceptions.GetCredentialProviderConfigurationExcepti
 import androidx.credentials.exceptions.GetCredentialUnsupportedException
 import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.R
+import com.aistudio.kapikluska.kf5f.R
 import com.example.ui.components.HudReticleCornerOverlay
 import com.example.ui.components.opticalSweepSheen
 import com.example.ui.components.pulseLoading

@@ -19,6 +19,21 @@ const expectedBucket = "kapi-kluska.firebasestorage.app";
 const expectedDatabase = "ai-studio-android-kapiklus-a53d2bc4-a764-447b-bb6b-2f91d7386fe8";
 const expectedPackage = "com.aistudio.kapikluska.kf5f";
 const expectedAppId = "1:779943838263:android:2e1f7946052cc93fc8f5b2";
+const expectedVersionCode = "5";
+const expectedVersionName = "1.4";
+
+const androidGradle = read("app/build.gradle.kts");
+const androidManifest = read("app/src/main/AndroidManifest.xml");
+assert.match(androidGradle, new RegExp('namespace\\s*=\\s*"' + expectedPackage + '"'),
+  "Android Kotlin namespace must match the established application namespace");
+assert.match(androidGradle, new RegExp('applicationId\\s*=\\s*"' + expectedPackage + '"'),
+  "Android applicationId must remain the established production package");
+assert.match(androidGradle, new RegExp("versionCode\\s*=\\s*" + expectedVersionCode + "\\b"),
+  "Android versionCode must remain unchanged until an intentional release");
+assert.match(androidGradle, new RegExp('versionName\\s*=\\s*"' + expectedVersionName + '"'),
+  "Android versionName must remain unchanged until an intentional release");
+assert.match(androidManifest, /android:name="com\.example\.MainActivity"/,
+  "Launcher must remain the existing com.example.MainActivity");
 
 const firebaseRc = readJson(".firebaserc");
 const appFirebaseRc = readJson("app/.firebaserc");
@@ -83,6 +98,7 @@ assert.ok(!standalonePanel.includes('id: "JJD0000302910192801"'),
   "Standalone web panel must not seed fabricated sample package records");
 
 console.log("PASS: one canonical Android Firebase project, Storage bucket and named Firestore database.");
+console.log("PASS: Android namespace, applicationId, version and launcher activity match the established app configuration.");
 console.log("PASS: root/app Firestore rules are identical and the deploy target is unambiguous.");
 console.log("PASS: embedded Android panel cannot silently connect to a legacy/default Firestore database.");
 console.log("PASS: standalone web admin panel is unified onto the exact canonical named Firestore database with Google Sign-In.");

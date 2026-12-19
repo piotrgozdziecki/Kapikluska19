@@ -3,7 +3,7 @@ package com.example.gate
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import com.example.R
+import com.aistudio.kapikluska.kf5f.R
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue

@@ -1020,7 +1020,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         allowedUsers.value = parsedSet + setOf("Użytkownik", "Użytkownik2")
 
         val defaultOpenAiKey = try {
-            val k = com.example.BuildConfig.OPENAI_API_KEY.trim()
+            val k = com.aistudio.kapikluska.kf5f.BuildConfig.OPENAI_API_KEY.trim()
             if (k.isNotBlank() && !com.example.service.OpenAiService.isPlaceholderKey(k)) k else ""
         } catch (_: Throwable) { "" }
 
@@ -4074,7 +4074,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         sb.appendLine("--- 1. INFORMACJE ARCHITEKTONICZNE I KONFIGURACJA APLIKACJI ---")
         sb.appendLine("Nazwa Aplikacji: KapiKluska Warehouse Manager")
         sb.appendLine("Pakiet Główny Namespace: com.example")
-        sb.appendLine("Application ID: ${com.example.BuildConfig.APPLICATION_ID}")
+        sb.appendLine("Application ID: ${com.aistudio.kapikluska.kf5f.BuildConfig.APPLICATION_ID}")
         sb.appendLine("Stan Chmury Firestore: ${if (isCloudOnline.value) "ONLINE (Połączono z bazą)" else "OFFLINE (Tryb Lokalny)"}")
         sb.appendLine("Liczba Aktywnych Skanerów: ${activeUsersCount.value}")
         sb.appendLine("Silnik Gemini Vision/OCR: FIREBASE AI LOGIC (BEZ KLUCZA API)")

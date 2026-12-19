@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
+import com.aistudio.kapikluska.kf5f.BuildConfig
+import com.aistudio.kapikluska.kf5f.R
 import com.example.service.OpenAiService
 import com.example.util.SecureVault
 import com.example.viewmodel.AppViewModel
@@ -654,9 +656,13 @@ class SecurityAndVoiceAuditTest {
     @Test
     fun `FirestoreDatabaseProvider always returns the configured shared named database`() {
         val application = ApplicationProvider.getApplicationContext<Application>()
-        val expectedDatabaseId = application.getString(com.example.R.string.firestore_database_id)
-        assertEquals("kapi-kluska", application.getString(com.example.R.string.firebase_project_id))
-        assertEquals("kapi-kluska.firebasestorage.app", application.getString(com.example.R.string.firebase_storage_bucket))
+        val expectedDatabaseId = application.getString(R.string.firestore_database_id)
+        assertEquals("com.aistudio.kapikluska.kf5f", BuildConfig.APPLICATION_ID)
+        assertEquals("1.4", BuildConfig.VERSION_NAME)
+        assertEquals(5, BuildConfig.VERSION_CODE)
+        assertEquals("kapi-kluska", application.getString(R.string.firebase_project_id))
+        assertEquals("kapi-kluska.firebasestorage.app", application.getString(R.string.firebase_storage_bucket))
+        assertEquals("ai-studio-android-kapiklus-a53d2bc4-a764-447b-bb6b-2f91d7386fe8", expectedDatabaseId)
 
         val first = com.example.data.FirestoreDatabaseProvider.getDatabase(application)
         val second = com.example.data.FirestoreDatabaseProvider.getDatabase(application)

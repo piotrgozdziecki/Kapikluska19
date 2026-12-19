@@ -59,7 +59,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
+import com.aistudio.kapikluska.kf5f.R
 import com.example.data.AwbValidator
 import com.example.ui.components.CameraScannerView
 import com.example.ui.components.HudReticleCornerOverlay

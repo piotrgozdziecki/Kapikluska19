@@ -2,7 +2,7 @@ package com.example.data
 
 import android.content.Context
 import android.util.Log
-import com.example.R
+import com.aistudio.kapikluska.kf5f.R
 import com.google.firebase.FirebaseApp
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreSettings

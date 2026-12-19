@@ -18,7 +18,7 @@ val kapiDebugKeyAlias = System.getenv("KAPI_DEBUG_KEY_ALIAS") ?: "androiddebugke
 val kapiDebugKeyPassword = System.getenv("KAPI_DEBUG_KEY_PASSWORD") ?: "android"
 
 android {
-  namespace = "com.example"
+  namespace = "com.aistudio.kapikluska.kf5f"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {

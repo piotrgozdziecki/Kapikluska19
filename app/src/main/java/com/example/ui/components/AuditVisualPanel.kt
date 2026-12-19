@@ -41,7 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
+import com.aistudio.kapikluska.kf5f.R
 import com.example.ui.theme.*
 import kotlin.math.PI
 import kotlin.math.cos

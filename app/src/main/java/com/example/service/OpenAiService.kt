@@ -2,7 +2,7 @@ package com.example.service
 
 import android.graphics.Bitmap
 import android.util.Log
-import com.example.BuildConfig
+import com.aistudio.kapikluska.kf5f.BuildConfig
 import com.example.data.AwbValidator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

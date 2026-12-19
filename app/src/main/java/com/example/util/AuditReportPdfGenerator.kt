@@ -12,7 +12,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.os.Build
-import com.example.R
+import com.aistudio.kapikluska.kf5f.R
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream

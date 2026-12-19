@@ -69,7 +69,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
+import com.aistudio.kapikluska.kf5f.R
 import com.example.ui.components.AuditVisualSection
 import com.example.ui.components.DetailedNetworkAndSnapshotCard
 import com.example.ui.components.HudReticleCornerOverlay
@@ -1260,7 +1260,7 @@ fun SummaryTab(viewModel: AppViewModel) {
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = "Zainstalowana: v${com.example.BuildConfig.VERSION_NAME} (build ${com.example.BuildConfig.VERSION_CODE})",
+                                    text = "Zainstalowana: v${com.aistudio.kapikluska.kf5f.BuildConfig.VERSION_NAME} (build ${com.aistudio.kapikluska.kf5f.BuildConfig.VERSION_CODE})",
                                     color = TextPrimary,
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold
