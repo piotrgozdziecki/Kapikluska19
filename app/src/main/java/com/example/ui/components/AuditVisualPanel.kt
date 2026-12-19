@@ -128,7 +128,7 @@ fun AuditVisualSection(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Wdrożony SHA 5a8db1e • CI run 50433860916 • testy GATE: PASS",
+                    text = "Wdrożony SHA 9cdea5a • CI run 50435194671 • testy GATE: PASS",
                     color = TextSecondary,
                     fontSize = 9.2.sp
                 )
@@ -140,9 +140,9 @@ fun AuditVisualSection(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            AuditStatTile("ZMIANY", "16 commitów", ChromePlatinum, Modifier.weight(1.15f))
+            AuditStatTile("ZMIANY", "17 commitów", ChromePlatinum, Modifier.weight(1.15f))
             AuditStatTile("ZAKRES", "39 plików", ChromeSilver, Modifier.weight(1.2f))
-            AuditStatTile("CI 5a8db1e", "PASS", TextPrimary, Modifier.weight(1.15f))
+            AuditStatTile("CI 9cdea5a", "PASS", TextPrimary, Modifier.weight(1.15f))
             AuditStatTile("GATE TESTY", "PASS (CI)", TextPrimary, Modifier.weight(1.0f))
         }
 
@@ -401,7 +401,7 @@ private fun AuditChartsPane() {
             )
             val verificationBars = remember {
                 listOf(
-                    AuditChartBar("CI dla wdrożonego SHA 5a8db1e", "Run 50433860916: testy JVM, Android Lint i build debug APK zakończone powodzeniem", 100f, "PASS (CI)", MonochromeTier1),
+                    AuditChartBar("CI dla wdrożonego SHA 9cdea5a", "Run 50435194671: testy JVM, Android Lint i build debug APK zakończone powodzeniem", 100f, "PASS (CI)", MonochromeTier1),
                     AuditChartBar("Reguły Firestore + GitHub Pages", "Emulator reguł i deploy Pages zakończyły się powodzeniem w tym samym workflow", 100f, "PASS (CI)", MonochromeTier2),
                     AuditChartBar("Walidacja GATE", "Zmiana GateStore i testy regresji przeszły w CI; wymagany test pełnego obiegu na hali", 100f, "PASS (CI)", MonochromeTier2),
                     AuditChartBar("Testy sprzętowe", "Brak testów na fizycznej Zebra i pełnej zmianie magazynowej", 0f, "BRAK", MicroStatusWarning),

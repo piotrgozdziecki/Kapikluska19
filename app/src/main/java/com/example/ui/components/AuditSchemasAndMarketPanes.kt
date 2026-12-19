@@ -222,7 +222,7 @@ internal fun AuditMarketAndSourcesPane() {
                 pricingSummary = "0 zł licencji/stan. • orientacyjna estymacja wdrożenia i TCO (bez oferty dostawcy)",
                 pros = "Gate CFS (alejki, waga, plomby, C.I.R.), Paczki + T1/MRN, offline SQLite WAL + Room, ZPL II TCP 9100, HTTP :8080, Firebase AI Logic OCR.",
                 cons = "Wyłącznie Android, brak dwukierunkowego API ERP (tylko CSV/SMTPS), brak jeszcze testów halowych 8h i zewnętrznego pentestu 3P.",
-                source = "Źródło: porównanie repozytorium ed32174 → 5a8db1e; CI run 50433860916. Ceny poza kodem są estymacjami.",
+                source = "Źródło: porównanie repozytorium ed32174 → 9cdea5a; CI run 50435194671. Ceny poza kodem są estymacjami.",
                 accent = ChromePlatinum
             ),
             CommercialComparator(
@@ -293,7 +293,7 @@ internal fun AuditMarketAndSourcesPane() {
 
     val sources = remember {
         listOf(
-            AuditSourceEntry("Kod KapiKluska", "Baseline ed32174 → wdrożony 5a8db1e; 16 commitów, 39 plików; CI run 50433860916: success.", "Fakt repo/CI"),
+            AuditSourceEntry("Kod KapiKluska", "Baseline ed32174 → wdrożony 9cdea5a; 17 commitów, 39 plików; CI run 50435194671: success.", "Fakt repo/CI"),
             AuditSourceEntry("Google Cloud / AI", "firebase.google.com/pricing (Firestore Free: 50k odczytów/20k zapisów/dzień; Blaze pay-as-you-go) & ai.google.dev/pricing.", "Cennik publiczny"),
             AuditSourceEntry("SaaS / E-Commerce", "base.com / openlinker.io / easyitem.com (Base.com 279 zł + 0,99 zł/zam.), insert.com.pl / sello.pl (Sello NX 299 zł/rok), odoo.com/pricing.", "Cennik publiczny"),
             AuditSourceEntry("WMS Polska (MŚP/Ent.)", "pomoc.comarch.pl/wms, streamsoft.pl, quantum-software.com, assecobs.pl, sap.com — brak cenników detalicznych; podano widełki partnerów.", "Estymacja partnerów"),
