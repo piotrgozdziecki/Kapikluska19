@@ -289,7 +289,7 @@ class SecurityAndVoiceAuditTest {
         assertTrue(fallback.contains("13 commitów"))
         assertTrue(fallback.contains("38 plików"))
         assertTrue(fallback.contains("50432405437"))
-        assertTrue(fallback.contains("poprzedniego certyfikatu SHA-1"))
+        assertTrue(fallback.contains("BIEŻĄCY DEBUG SHA-1"))
         assertFalse(fallback.contains("Nie przeszły builda/testów CI"))
         assertTrue(fallback.contains("oryginalnego release keystore"))
         assertFalse(fallback.contains("92 testy"))
