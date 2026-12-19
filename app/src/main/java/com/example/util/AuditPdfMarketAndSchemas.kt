@@ -246,8 +246,8 @@ internal object AuditPdfMarketAndSchemas {
         paint.textSize = 7.7f
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         val mLines = listOf(
-            "• Fakty z porównania repozytorium: baseline ed32174 → wdrożony SHA cdbdf3d; 7 commitów i 28 zmienionych plików.",
-            "  CI run 50418520442 dla cdbdf3d zakończył testy JVM, Android Lint, reguły Firestore/Storage i Pages sukcesem.",
+            "• Fakty z porównania repozytorium: baseline ed32174 → wdrożony SHA 898c71c; 9 commitów i 28 zmienionych plików.",
+            "  CI run 50420122355 dla 898c71c zakończył testy JVM, Android Lint, reguły Firestore/Storage i Pages sukcesem.",
             "• Cenniki publiczne dostawców: użyto oficjalnie publikowanych stawek SaaS/Cloud (Base.com, Sello NX, Odoo,",
             "  Firebase Blaze, Gemini API, katalogów dystrybucji Zebra TC22 / DNA Cloud).",
             "• Wyceny ofertowe WMS: Comarch, Streamsoft, Qguar, Asseco i SAP nie publikują cenników detalicznych — podane kwoty",
@@ -271,7 +271,7 @@ internal object AuditPdfMarketAndSchemas {
         canvas.drawText("KONKRETNE ŹRÓDŁO / PUBLIKACJA", 285f, tableY + 13f, paint)
 
         val srcRows = listOf(
-            Triple("KapiKluska WMS", "FAKT Z REPO/CI", "cdbdf3d • CI run 50418520442 • wynik success"),
+            Triple("KapiKluska WMS", "FAKT Z REPO/CI", "898c71c • CI run 50420122355 • wynik success"),
             Triple("Firebase Blaze & Firestore", "CENNIK PUBL.", "firebase.google.com/pricing (Free: 50k reads, 20k writes, 1 GiB/dzień)"),
             Triple("Google Gemini API", "CENNIK PUBL.", "ai.google.dev/pricing (płatność per 1M tokenów, bez trenowania w Paid Tier)"),
             Triple("Base.com (BaseLinker)", "CENNIK PUBL.", "base.com / openlinker.io / easyitem.com (279 zł + 0,99 zł/zam. Business)"),
