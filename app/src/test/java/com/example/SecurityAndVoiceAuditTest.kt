@@ -289,7 +289,7 @@ class SecurityAndVoiceAuditTest {
         assertTrue(fallback.contains("50418520442"))
         assertTrue(fallback.contains("Google OAuth"))
         assertFalse(fallback.contains("Nie przeszły builda/testów CI"))
-        assertTrue(fallback.contains("brak zgodnego klucza"))
+        assertTrue(fallback.contains("bez zgodnego klucza"))
         assertFalse(fallback.contains("92 testy"))
         assertFalse(fallback.contains("Gemini 4"))
 
